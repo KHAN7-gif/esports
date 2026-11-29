@@ -1,0 +1,94 @@
+/* TEKKEN 8 — WHITE EDITION | unified responsive design */
+:root{color-scheme:light!important;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;background:#fff!important;color:#172033!important}
+*{box-sizing:border-box}
+html,body{background:#fff!important;color:#172033!important}
+body{background-image:none!important}
+header,.top{background:#fff!important;color:#172033!important;border-bottom:1px solid #e3e8ef!important;box-shadow:0 3px 15px rgba(23,32,51,.035)!important}
+header h1,.top strong{color:#172033!important;letter-spacing:-.025em}
+header small,.muted,.notice,.edit-hint,.panel-hint,.empty-state,footer{color:#6c778b!important}
+button,select,input,textarea{font-family:inherit}
+button,select,input,textarea,.top a,.back{background:#fff!important;color:#24324a!important;border:1px solid #d9e0ea!important;box-shadow:none!important}
+button:hover,.top a:hover,.back:hover{background:#f5f7fa!important;border-color:#b7c4d5!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3464a6!important;outline-offset:2px}
+.pill{background:#f2f5f9!important;color:#4c5970!important;border:1px solid #e2e7ee}
+.controls{background:#fff!important;border-bottom:1px solid #edf0f5}
+.controls label,.names summary{color:#3b4960!important}
+.names textarea,.inline-editor,.round-settings select,.round-settings input{background:#fff!important;color:#172033!important;border:1px solid #cad4e2!important}
+.board{background:#fff!important}
+.board h2,.dashboard-heading,h2,h3,.rt{color:#1b2a42!important}
+.board h2 small,.rt{color:#51617a!important}
+.scroll{border-top:1px solid #e6eaf0!important}
+.round-settings,.match,.bracket-match,.score-panel,.dual-player{background:#fff!important;border-color:#dce3ed!important;box-shadow:0 5px 20px rgba(22,39,72,.055)!important}
+.round-settings label,.mid,.match-time,.set-result{color:#71809a!important}
+.match:after{border-color:#cbd6e2!important}
+.match-head{border-color:#e4e9f1!important}
+.bracket-player,.player,.score-table-row,.score-table-head{background:#fff!important;color:#18273e!important;border-color:#e6ebf2!important}
+.bracket-player.winner,.player.winner,.score-table-row.winner{background:#eff9f2!important}
+.bracket-player.lose,.player.lose,.score-table-row.lose{opacity:.78}
+.bracket-player .bracket-final,.score,.score-table-row .score,.round-score,.setbox,.number-grid button,.dual-grid button{background:#f2f4f8!important;color:#26344a!important;border:1px solid #d6deea!important}
+.bracket-player.winner .bracket-final,.player.winner .score,.score-table-row.winner>.score{background:#2e9b65!important;color:#fff!important;border-color:#2e9b65!important}
+.bracket-match .score-name,.score-name,.score-table-row,.player-identity,.bracket-match{color:#18273e!important}
+.player-avatar,.avatar-empty{background:#edf1f7!important;border-color:#d2dce8!important}
+.live-indicator.active,.bracket-live{background:#c92b3e!important;color:#fff!important;border-color:#c92b3e!important}
+.live-indicator:not(.active){background:#f3f5f8!important;color:#8290a4!important;border-color:#d5dce7!important}
+.collapse-button,.more-button,.admin-chip{background:#fff!important;color:#344965!important;border-color:#ccd6e4!important}
+.match-format{background:#f4eaf0!important;color:#924765!important}
+.tabs{background:#fff!important;border-bottom:1px solid #e3e9f1!important;box-shadow:0 4px 12px rgba(20,34,55,.03)!important}
+.tab-button{background:transparent!important;border:0!important;border-bottom:3px solid transparent!important;color:#697890!important;border-radius:0!important}
+.tab-button.active{background:transparent!important;color:#172033!important;border-bottom-color:#263e64!important}
+.dashboard-panel{background:#fff!important}
+.dash-card,.dash-match,.selection-stat-row,.character-detail,.character-match-row{background:#fff!important;color:#202d42!important;border-color:#e1e7ef!important;box-shadow:0 3px 14px rgba(18,37,66,.035)!important}
+.dash-card strong,.dash-match strong,.selection-stat-info strong,.selection-stat-total,.character-match-row strong{color:#1d2e47!important}
+.dash-card small,.dash-match small,.selection-stat-rank,.selection-stat-info small,.character-match-row small{color:#77869d!important}
+.dash-filter,.character-search{background:#fff!important;color:#202d42!important;border-color:#d4dfea!important}
+.dash-table td,.dash-table th{color:#24344c!important;border-color:#e4eaf1!important}
+.dash-table th{background:#f7f9fc!important}
+.selection-stat-image,.selection-stat-placeholder,.selection-stat-total{background:#f2f5f9!important;border-color:#e0e7ef!important}
+.character-tile{background:#fff!important;color:#1d2d44!important;border:1px solid #dde5ef!important;box-shadow:0 3px 12px rgba(18,35,62,.035)!important}
+.character-tile:hover,.character-tile.selected{background:#f2f6fa!important;border-color:#567aab!important}
+.character-tile-image,.character-gallery-placeholder{background:#edf2f8!important;color:#76889f!important}
+.character-tile-name,.character-detail-heading h3{color:#172840!important}
+.character-tile-count{background:#344b6f!important;color:#fff!important}
+.character-detail-image,.character-detail-hero>.character-gallery-placeholder{background:#f1f5fa!important}
+.character-detail-close{background:#fff!important}
+.dummy-tournament-btn{background:#254675!important;color:#fff!important;border-color:#254675!important;font-weight:750!important}
+.dummy-tournament-btn:hover{background:#19385f!important}
+#clearDummy:not([hidden]){background:#fff!important;color:#6c3141!important;border-color:#dfcdd3!important}
+#loginDialog{background:#fff!important;color:#172033!important;border-color:#dce4ef!important;box-shadow:0 24px 75px rgba(22,36,56,.18)}
+#loginDialog input{background:#fff!important;color:#172033!important;border-color:#d4deea!important}
+#loginDialog::backdrop{background:rgba(24,38,59,.35)!important}
+.score-popup,.chooser-backdrop{background:rgba(30,45,65,.35)!important}
+.score-panel h3,.dual-player h4{color:#1d2b40!important}
+.dual-player{background:#f8fafd!important}
+.setbox b{color:#1b2b43!important}
+.notice{line-height:1.55}
+footer{border-top:1px solid #eff2f7;background:#fff!important}
+/* Match Details — white surface only */
+.top a{background:#fff!important;color:#213a5e!important}
+.modal{background:#fff!important;color:#18273d!important;border:1px solid #e2e8f0!important;box-shadow:0 10px 40px rgba(26,43,70,.08)!important}
+.modal-head{border-color:#e8edf3!important}
+.modal h1,.fighter h2,.round-section h3{color:#17263f!important}
+.eyebrow{color:#526783!important}
+.icon-button{background:#fff!important;color:#576a85!important;border-color:#dbe4ef!important}
+.match-card{background:#fff!important;border:1px solid #dce5f0!important;box-shadow:0 4px 20px rgba(20,40,65,.04)!important}
+.overline,.side,.fighter-tag,.slot-heading,.date,.stage-card,.result-note{color:#667893!important}
+.main-score{color:#203b61!important}
+.status{color:#263b5c!important}
+.status.live{color:#c92b3e!important}
+.versus,.round-section{border-color:#e5eaf1!important}
+.portrait,.character-art,.selection-slot .character-art{background:#f3f6fa!important;border-color:#dee6f0!important}
+.selection-slot,.stage-slot{background:#fff!important;border:1px solid #dfe6ef!important}
+.slot-name,.fighter-tag strong,.stage-card strong{color:#243956!important}
+.stage-banner{background:#f1f5fa!important;color:#576d8a!important}
+.stage-banner span{text-shadow:none!important;color:#49617f!important}
+.stage-image{background:#f1f5fa!important}
+.round-grid .num{background:#f5f7fa!important;color:#233752!important;border:1px solid #e5ebf3}
+.chooser{background:#fff!important;color:#18283e!important;box-shadow:0 18px 60px rgba(23,40,61,.12)!important}
+.choices button{background:#fff!important;color:#283d59!important;border-color:#dbe3ef!important}
+.choices button.selected{background:#eaf1f9!important;border-color:#557da8!important}
+.chooser input{background:#fff!important;color:#18273e!important;border-color:#d4deea!important}
+.media-editor{border-color:#e4eaf1!important}
+.media-preview{background:#f2f5f9!important}
+.media-buttons button,.actions .primary{background:#254675!important;color:#fff!important;border-color:#254675!important}
+.actions button,.admin-chip{background:#fff!important;color:#254675!important;border:1px solid #d2dce9!important}
+@media(max-width:650px){header{box-shadow:none!important}.tabs{top:65px!important}.modal{margin:10px 8px!important}.character-gallery{gap:7px}.character-tile{padding:4px}.board{padding-left:11px!important;padding-right:11px!important}}
