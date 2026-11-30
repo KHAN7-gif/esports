@@ -13,7 +13,9 @@
   },
   "Asuka Kazama": {
     "image": "https://tk8.tekken-official.jp/images/character/asuka/btn.png",
-    "source": "official-link"
+    "source": "official-link",
+    "subtitle": "Spirited Peacemaker",
+    "portrait": "https://us-east-1-bandai.graphassets.com/AXzioIclSWilEjFtsMJPwz/yrZoIcLGSc6FzPkR9jhC"
   },
   "Azucena Milagros Ortiz Castillo": {
     "image": "https://tk8.tekken-official.jp/images/character/azucena/btn.png",
