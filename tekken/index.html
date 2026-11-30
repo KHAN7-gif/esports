@@ -33,7 +33,7 @@ let head=el('div','bracket-match-head');head.append(el('span','mid',id));if(live
 col.append(stack);root.append(col)})}$('summary').textContent=`${n} players • ${Object.values(state).filter(x=>x.winner).length} completed matches`;renderTabContent(state)}
 
 function renderTabContent(state){
- const tabNames=['Overview','Brackets','Standings','Matches','Stats','Players','Character','Map'];
+ const tabNames=['Overview','Brackets','Standings','Matches','Stats','Player','Character','Map'];
  const nav=$('tabs');nav.replaceChildren();
  tabNames.forEach(name=>{const btn=el('button','tab-button'+(activeTab===name?' active':''),name);btn.type='button';btn.addEventListener('click',()=>{activeTab=name;renderTabContent(recompute())});nav.append(btn)});
  $('bracketPanel').hidden=activeTab!=='Brackets';
@@ -50,7 +50,7 @@ function renderTabContent(state){
  if(activeTab==='Character'||activeTab==='Map'){
     renderSelectionStats(panel,state,activeTab);return;
  }
- if(activeTab==='Players'){
+ if(activeTab==='Player'){
     renderPlayersTab(panel,state,more);return;
  }
  if(activeTab==='Overview'){
