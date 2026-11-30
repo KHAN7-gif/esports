@@ -41,7 +41,7 @@ function renderTabContent(state){
  if(activeTab==='Brackets')return;
  const all=Object.keys(state).map(id=>({id,...state[id]})).filter(m=>m.a||m.b);
  const completed=all.filter(m=>m.winner),ongoing=all.filter(m=>m.a&&m.b&&!m.winner);
- const heading=el('h2','dashboard-heading',activeTab);panel.append(heading);
+ const heading=el('h2','dashboard-heading',activeTab==='Map'?'Stage':activeTab);panel.append(heading);
  const card=(title,value)=>{let b=el('div','dash-card');b.append(el('small','',title));b.append(el('strong','',String(value)));return b};
  const summary=el('div','dash-summary');
  const metrics={Overview:[['Players',n],['Completed',completed.length],['Pending',all.length-completed.length]],Stats:[['Completed',completed.length],['Active matchups',ongoing.length],['Participants',n]]};
@@ -232,22 +232,40 @@ function renderSelectionStats(panel,state,tab){
  }
  const mapNames=[...new Set([...Object.keys(catalog),...counts.keys()])];
  const mapRows=mapNames.map(name=>({name,image:catalog[name]?.image||'',reference:catalog[name]?.reference||'',picks:counts.get(name)?.picks||0,matches:counts.get(name)?.matches?.size||0,completed:counts.get(name)?.completed||0}));
- mapRows.sort((a,b)=>b.picks-a.picks||a.name.localeCompare(b.name));
- panel.append(el('p','panel-hint','23 Stage Tekken 8 · satu gambar utama bagi setiap Stage. Klik rujukan untuk maklumat lanjut.'));
- const stageGrid=el('div','map-stage-grid');
- mapRows.forEach((item,i)=>{
-   const card=el('article','map-stage-card');
-   const visual=el('div','map-stage-visual');
-   if(item.image){const img=el('img','map-stage-photo');img.src=item.image;img.alt=item.name;img.loading='lazy';img.onerror=()=>img.replaceWith(el('span','map-stage-fallback','Imej belum tersedia'));visual.append(img)}
-   else visual.append(el('span','map-stage-fallback','Imej belum tersedia'));
-   const rank=el('span','map-stage-rank','#'+(i+1));visual.append(rank);
-   card.append(visual);
-   const details=el('div','map-stage-details');details.append(el('strong','',item.name));
-   details.append(el('small','',item.picks+' pilihan · '+item.matches+' perlawanan'));
-   if(item.reference){const link=el('a','map-stage-link','Lihat Stage');link.href=item.reference;link.target='_blank';link.rel='noopener noreferrer';details.append(link)}
-   card.append(details);stageGrid.append(card);
- });
- panel.append(stageGrid);
+ mapRows.sort((a,b)=>b.picks-a.picks||b.matches-a.matches||a.name.localeCompare(b.name));
+ panel.append(el('p','panel-hint','Stage Standings — Stage paling banyak dipilih berada di kedudukan teratas. Klik baris untuk melihat maklumat Stage.'));
+ const stageSearch=el('input','character-search');stageSearch.type='search';stageSearch.placeholder='Cari Stage...';stageSearch.setAttribute('aria-label','Cari Stage');
+ panel.append(stageSearch);
+ const list=el('div','character-standing-list stage-standing-list');panel.append(list);
+ function drawStages(){
+  list.replaceChildren();
+  const visible=mapRows.filter(item=>item.name.toLowerCase().includes(stageSearch.value.trim().toLowerCase()));
+  if(!visible.length){list.append(el('p','empty-state','Tiada Stage ditemui.'));return}
+  const head=el('div','character-standing-head');
+  ['#','STAGE','PILIHAN','MATCHES','SELESAI',''].forEach(label=>head.append(el('span','',label)));
+  list.append(head);
+  const max=Math.max(1,...mapRows.map(row=>row.picks));
+  visible.forEach(item=>{
+   const rank=mapRows.indexOf(item)+1;
+   const row=el(item.reference?'a':'div','character-standing-row stage-standing-row');
+   if(item.reference){row.href=item.reference;row.target='_blank';row.rel='noopener noreferrer';row.setAttribute('aria-label','Lihat maklumat '+item.name)}
+   row.append(el('span','character-standing-rank',String(rank).padStart(2,'0')));
+   const identity=el('div','character-standing-identity');
+   if(item.image){const img=el('img','character-standing-photo stage-standing-photo');img.src=item.image;img.alt=item.name;img.loading='lazy';img.onerror=()=>img.replaceWith(el('span','character-standing-fallback stage-standing-fallback','▧'));identity.append(img)}
+   else identity.append(el('span','character-standing-fallback stage-standing-fallback','▧'));
+   const info=el('div','character-standing-text');
+   info.append(el('strong','',item.name));
+   info.append(el('small','',item.picks?'Digunakan dalam kejohanan':'Belum digunakan'));
+   const bar=el('div','character-standing-bar');const fill=el('span','');fill.style.width=(item.picks/max*100)+'%';bar.append(fill);info.append(bar);
+   identity.append(info);row.append(identity);
+   row.append(el('strong','character-standing-value',String(item.picks)));
+   row.append(el('span','character-standing-secondary',String(item.matches)));
+   row.append(el('span','character-standing-secondary',String(item.completed)));
+   row.append(el('span','character-standing-arrow','›'));
+   list.append(row);
+  });
+ }
+ stageSearch.addEventListener('input',drawStages);drawStages();
  return;
  const metrics=el('div','dash-summary');
  for(const [label,value] of [['Digunakan',counts.size],['Perlawanan direkod',matchesWithSelection],['Jumlah pilihan',totalSlots]]){let card=el('div','dash-card');card.append(el('small','',label));card.append(el('strong','',String(value)));metrics.append(card)}
