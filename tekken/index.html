@@ -234,14 +234,18 @@ function renderSelectionStats(panel,state,tab){
  const stageRows=mapNames.map(name=>({name,image:catalog[name]?.image||'',reference:catalog[name]?.reference||'',picks:counts.get(name)?.picks||0,matches:counts.get(name)?.matches||new Set(),completed:counts.get(name)?.completed||0}));
  stageRows.sort((a,b)=>b.picks-a.picks||b.matches.size-a.matches.size||a.name.localeCompare(b.name));
  panel.append(el('p','panel-hint','Stage Standings — kedudukan berdasarkan jumlah pilihan. Klik Stage untuk statistik dan senarai perlawanan.'));
- const stageSearch=el('input','character-search');stageSearch.type='search';stageSearch.placeholder='Cari Stage...';stageSearch.setAttribute('aria-label','Cari Stage');panel.append(stageSearch);
- const list=el('div','character-standing-list stage-standing-list');panel.append(list);
- const detail=el('section','character-detail stage-detail');detail.hidden=true;panel.append(detail);
+ const stageWorkspace=el('div','stage-workspace');panel.append(stageWorkspace);
+ const standingsSide=el('section','stage-workspace-list');stageWorkspace.append(standingsSide);
+ const detailSide=el('aside','stage-workspace-info');stageWorkspace.append(detailSide);
+ const stageSearch=el('input','character-search');stageSearch.type='search';stageSearch.placeholder='Cari Stage...';stageSearch.setAttribute('aria-label','Cari Stage');standingsSide.append(stageSearch);
+ const list=el('div','character-standing-list stage-standing-list');standingsSide.append(list);
+ const detail=el('section','character-detail stage-detail');detail.hidden=true;detailSide.append(detail);
+ const emptyDetail=el('div','stage-detail-empty');emptyDetail.append(el('strong','','Maklumat Stage'));emptyDetail.append(el('p','','Pilih Stage daripada senarai untuk melihat gambar, statistik dan sejarah perlawanan.'));detailSide.append(emptyDetail);
  let chosenStage='';
  function openStage(item){
-  chosenStage=item.name;detail.replaceChildren();detail.hidden=false;
+  chosenStage=item.name;detail.replaceChildren();detail.hidden=false;emptyDetail.hidden=true;
   const header=el('div','character-detail-heading');header.append(el('h3','',item.name));
-  const close=el('button','character-detail-close','×');close.type='button';close.title='Tutup statistik Stage';close.setAttribute('aria-label','Tutup statistik Stage');close.onclick=()=>{chosenStage='';detail.hidden=true;drawStages()};header.append(close);detail.append(header);
+  const close=el('button','character-detail-close','×');close.type='button';close.title='Tutup statistik Stage';close.setAttribute('aria-label','Tutup statistik Stage');close.onclick=()=>{chosenStage='';detail.hidden=true;emptyDetail.hidden=false;drawStages()};header.append(close);detail.append(header);
   const hero=el('div','character-detail-hero');
   if(item.image){const img=el('img','character-detail-image stage-detail-image');img.src=item.image;img.alt=item.name;img.onerror=()=>img.replaceWith(el('span','character-gallery-placeholder','Imej belum tersedia'));hero.append(img)}
   else hero.append(el('span','character-gallery-placeholder','Imej belum tersedia'));
@@ -252,13 +256,13 @@ function renderSelectionStats(panel,state,tab){
   detail.append(el('h3','','Senarai perlawanan'));
   if(!item.matches.size)detail.append(el('p','empty-state','Belum ada rekod penggunaan Stage ini.'));
   else for(const id of item.matches){const match=state[id];const row=el('div','character-match-row');row.append(el('strong','',id+' · '+(match?.a||'TBD')+' vs '+(match?.b||'TBD')));const selections=readMatchSelection(id);const rounds=[1,2,3].filter(n=>(selections['stage'+n]||(n===1?selections.stage:''))===item.name);row.append(el('small','','Round / Slot '+rounds.join(', ')));row.append(el('span','',(match?.score?.a??'–')+' : '+(match?.score?.b??'–')));detail.append(row)}
-  drawStages();detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+  drawStages();if(window.matchMedia('(max-width: 900px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
  }
  function drawStages(){
   list.replaceChildren();
   const visible=stageRows.filter(item=>item.name.toLowerCase().includes(stageSearch.value.trim().toLowerCase()));
   if(!visible.length){list.append(el('p','empty-state','Tiada Stage ditemui.'));return}
-  const head=el('div','character-standing-head');['#','STAGE','PILIHAN','MATCHES','SELESAI',''].forEach(label=>head.append(el('span','',label)));list.append(head);
+  const head=el('div','character-standing-head');['#','STAGE','PILIHAN',''].forEach(label=>head.append(el('span','',label)));list.append(head);
   const max=Math.max(1,...stageRows.map(item=>item.picks));
   visible.forEach(item=>{
    const rank=stageRows.indexOf(item)+1;
@@ -270,9 +274,8 @@ function renderSelectionStats(panel,state,tab){
    const info=el('div','character-standing-text');info.append(el('strong','',item.name));info.append(el('small','',item.picks?'Digunakan dalam kejohanan':'Belum digunakan'));
    const bar=el('div','character-standing-bar');const fill=el('span','');fill.style.width=(item.picks/max*100)+'%';bar.append(fill);info.append(bar);identity.append(info);row.append(identity);
    row.append(el('strong','character-standing-value',String(item.picks)));
-   row.append(el('span','character-standing-secondary',String(item.matches.size)));
-   row.append(el('span','character-standing-secondary',String(item.completed)));
    row.append(el('span','character-standing-arrow','›'));
+   row.setAttribute('aria-pressed',String(chosenStage===item.name));
    row.addEventListener('click',()=>openStage(item));list.append(row);
   });
  }
