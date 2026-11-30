@@ -34,7 +34,8 @@
     "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st09_SpiritWorld.png"
   },
   "Sanctum": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#sanctum"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#sanctum",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st10_Mountains.png"
   },
   "Into the Stratosphere": {
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#into-the-stratosphere",
@@ -49,7 +50,8 @@
     "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st13_River.png"
   },
   "Secluded Training Ground": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#secluded-training-ground"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#secluded-training-ground",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st14_Garden.png"
   },
   "Elegant Palace": {
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#elegant-palace",
