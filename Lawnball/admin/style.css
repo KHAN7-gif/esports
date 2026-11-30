@@ -82,3 +82,16 @@ dialog,#profileDialog,#editor{background:white;color:#182b49;border-color:#ccd8e
 .tabs button.active:hover,.team-report-tabs button.active:hover,.schedule-view>.tabs button.active:hover,.unified-scopes button.active:hover,.unified-layout button.active:hover,.ko-round-tabs button.active:hover,.ko-mode button.active:hover,.ko-jump button.active:hover{background:#ffdc62;color:#102b59}
 .ko-jump{background:#10316b;border-color:#5877aa}.ko-jump button{background:transparent;color:white}.ko-jump button:hover{background:#244c88;color:white}.ko-jump button.active{background:var(--wp-yellow);color:#102b59}.ko-round-tabs button:hover,.ko-mode button:hover,.schedule-view>.tabs button:hover{background:#eaf0ff;color:var(--wp-blue);border-color:#a6bbdf}
 .unified-layout button.active{border-radius:6px}.unified-layout button:not(.active):hover{background:#244c88;color:white}
+/* Winner highlight replaces the colored edge stripes. */
+.ko-mini-row,.ko-mini-row.ko-win,.ko-mini-row.ko-lose,.ko-mini-row.ko-draw{border-left:0;background:white;color:var(--wp-blue)}
+.ko-mini-row.ko-win{background:#fff2ba;box-shadow:inset 0 0 0 1px #edcd61}
+.ko-mini-row.ko-win .ko-mini-identity,.ko-mini-row.ko-win>b{color:#082b6f;font-weight:800}
+.ko-mini-row.ko-lose>b,.ko-mini-row.ko-draw>b{color:var(--wp-blue)}
+.ko-node-label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;flex-wrap:wrap}
+.ko-live-badge,.matchface-status.is-live{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--wp-red);color:white;border:1px solid var(--wp-red);border-radius:5px;font-size:.75rem;font-weight:800;letter-spacing:.8px;padding:3px 7px;line-height:1.3;white-space:nowrap}
+.ko-live-badge:before{content:'';width:5px;height:5px;background:white;border-radius:50%}
+.ko-node.is-live .ko-mini{border-color:#d62b35;box-shadow:0 0 0 1px #d62b3533}
+.matchface-status.is-live{position:absolute;padding:5px 12px;border-radius:8px}
+.match-status-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;color:var(--wp-muted);font-size:.875rem}
+.match-status-control select{font:inherit;background-color:white;border:1px solid #cbd8ef;color:var(--wp-blue);border-radius:7px;padding:8px 34px 8px 10px;max-width:65%}
+@media print{.ko-mini-row.ko-win{print-color-adjust:exact}.match-status-control{display:none}}
