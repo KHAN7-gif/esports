@@ -189,7 +189,7 @@ const bakedCharacterImages={"Alisa Bosconovitch":"https://tk8.tekken-official.jp
 let tournamentCatalogs={Character:Object.fromEntries(Object.entries(bakedCharacterImages).map(([name,image])=>[name,{image}])),Map:{}};
 async function loadTournamentCatalogs(){
   try {
-    const [c,m]=await Promise.all(['Character/catalog.json?v=20261130-asuka-profile','Map/catalog.json?v=20261130-images'].map(url=>fetch(url,{cache:'reload'}).then(r=>r.ok?r.json():{}).catch(()=>({}))));
+    const [c,m]=await Promise.all(['Character/catalog.json?v=20261130-asuka-japan','Map/catalog.json?v=20261130-images'].map(url=>fetch(url,{cache:'reload'}).then(r=>r.ok?r.json():{}).catch(()=>({}))));
     tournamentCatalogs={Character:{...Object.fromEntries(Object.entries(bakedCharacterImages).map(([name,image])=>[name,{image}])),...c},Map:m};
     if(activeTab==='Character'||activeTab==='Map')renderTabContent(recompute());
   }catch(e){}
@@ -300,10 +300,14 @@ function renderCharacterGallery(panel,state,counts,catalog){
   selected=name;detail.hidden=false;emptyDetail.hidden=true;detail.replaceChildren();
   const item=counts.get(name)||{picks:0,matches:new Set(),completed:0};
   const title=el('div','character-detail-heading');
-  const nameArea=el('div','character-profile-titles');nameArea.append(el('h3','',name));if(catalog[name]?.subtitle)nameArea.append(el('p','character-profile-subtitle',catalog[name].subtitle));title.append(nameArea);
+  const nameArea=el('div','character-profile-titles');nameArea.append(el('h3','',name));if(catalog[name]?.subtitle)nameArea.append(el('p','character-profile-subtitle',catalog[name].subtitle));
+  if(catalog[name]?.country){const country=el('div','character-country');const flag=el('img','character-country-flag');
+   flag.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>');
+   flag.alt='Bendera Jepun';country.append(flag);country.append(el('span','', 'Country: '+catalog[name].country));nameArea.append(country)}
+  title.append(nameArea);
   let close=el('button','character-detail-close','×');close.title='Tutup statistik';close.setAttribute('aria-label','Tutup statistik');close.onclick=()=>{selected=null;detail.hidden=true;emptyDetail.hidden=false;draw()};title.append(close);detail.append(title);
   const hero=el('div','character-detail-hero');
-  const url=catalog[name]?.image;
+  const url=catalog[name]?.portrait||catalog[name]?.image;
   if(url){let image=el('img','character-detail-image');image.src=url;image.alt=name;image.onerror=()=>image.replaceWith(el('div','character-gallery-placeholder','TIADA GAMBAR'));hero.append(image)}
   else hero.append(el('div','character-gallery-placeholder','TIADA GAMBAR'));
   const metrics=el('div','character-detail-metrics');
