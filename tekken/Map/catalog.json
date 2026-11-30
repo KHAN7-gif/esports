@@ -11,14 +11,16 @@
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square-evening"
   },
   "Urban Square": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st02_NeoCity_Battle1.png"
   },
   "Yakushima": {
     "image": "https://tekken8combo.kagewebsite.com/tpl/img/stage/6.jpg",
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#yakushima"
   },
   "Coliseum of Fate": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#coliseum-of-fate"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#coliseum-of-fate",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st04_Colosseum.png"
   },
   "Rebel Hangar": {
     "image": "https://static.bandainamcoent.eu/high/tekken/tekken-8/05-screenshots/TKN8-rebel-hangar.jpg",
@@ -46,7 +48,8 @@
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#secluded-training-ground"
   },
   "Elegant Palace": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#elegant-palace"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#elegant-palace",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st15_Penthouse.png"
   },
   "Midnight Siege": {
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#midnight-siege"
