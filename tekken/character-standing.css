@@ -51,3 +51,11 @@
 @media(max-width:390px){
  .stage-standing-list .stage-standing-photo,.stage-standing-list .stage-standing-fallback{width:54px;height:45px}
 }
+
+
+/* Stage detail fixes: retain landscape image and accessible source link. */
+.stage-standing-row{cursor:pointer!important}
+.stage-detail .stage-detail-image{width:min(380px,100%);height:auto;max-height:240px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.stage-source-link{display:inline-flex;align-items:center;margin:10px 0 16px;color:#265789;font-size:13px;font-weight:700;text-decoration:none}
+.stage-source-link:hover{text-decoration:underline}
+@media(max-width:700px){.stage-detail .stage-detail-image{width:100%;max-height:200px}}
