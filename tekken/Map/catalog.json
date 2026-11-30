@@ -1,1 +1,77 @@
-{}
+{
+  "Arena": {
+    "image": "https://media.esports.gg/uploads/2024/02/405103144_416726487452628_1198330583601231203_n-1568x882.jpg",
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#arena"
+  },
+  "Arena (Underground)": {
+    "image": "https://media.esports.gg/uploads/2024/02/405397847_1831976547255440_1503906846398580783_n.jpg",
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#arena-underground"
+  },
+  "Urban Square (Evening)": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square-evening"
+  },
+  "Urban Square": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square"
+  },
+  "Yakushima": {
+    "image": "https://tekken8combo.kagewebsite.com/tpl/img/stage/6.jpg",
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#yakushima"
+  },
+  "Coliseum of Fate": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#coliseum-of-fate"
+  },
+  "Rebel Hangar": {
+    "image": "https://static.bandainamcoent.eu/high/tekken/tekken-8/05-screenshots/TKN8-rebel-hangar.jpg",
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#rebel-hangar"
+  },
+  "Fallen Destiny": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#fallen-destiny"
+  },
+  "Descent into Subconscious": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#descent-into-subconscious"
+  },
+  "Sanctum": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#sanctum"
+  },
+  "Into the Stratosphere": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#into-the-stratosphere"
+  },
+  "Ortiz Farm": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#ortiz-farm"
+  },
+  "Celebration on the Seine": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#celebration-on-the-seine"
+  },
+  "Secluded Training Ground": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#secluded-training-ground"
+  },
+  "Elegant Palace": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#elegant-palace"
+  },
+  "Midnight Siege": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#midnight-siege"
+  },
+  "Beach Side": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#beach-side"
+  },
+  "Seaside Resort": {
+    "image": "https://tekken8combo.kagewebsite.com/tpl/img/stage/17.jpg",
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#seaside-resort"
+  },
+  "Genmaji Temple": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#genmaji-temple"
+  },
+  "Genmaji Temple (daytime)": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#genmaji-temple-daytime"
+  },
+  "Phoenix Gate": {
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202412/0604/432da4a475318f5848ae1b5358747b35115c66af2922e403.png",
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#phoenix-gate"
+  },
+  "Pac-Pixels": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#pac-pixels"
+  },
+  "Baobab Horizon": {
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#baobab-horizon"
+  }
+}
