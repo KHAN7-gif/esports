@@ -278,26 +278,6 @@ function renderSelectionStats(panel,state,tab){
  }
  stageSearch.addEventListener('input',drawStages);drawStages();
  return;
- const metrics=el('div','dash-summary');
- for(const [label,value] of [['Digunakan',counts.size],['Perlawanan direkod',matchesWithSelection],['Jumlah pilihan',totalSlots]]){let card=el('div','dash-card');card.append(el('small','',label));card.append(el('strong','',String(value)));metrics.append(card)}
- panel.append(metrics);
- panel.append(el('p','panel-hint',isChar?'Jumlah penggunaan Character 1–3 untuk kedua-dua pemain sepanjang kejohanan.':'Jumlah penggunaan Map/Stage 1–3 sepanjang kejohanan.'));
- panel.append(el('p','panel-hint','Statistik berdasarkan pilihan yang direkodkan dalam pelayar ini. Tiada penyegerakan antara peranti; kemenangan watak/map tidak dikira tanpa keputusan khusus mengikut round.'));
- const list=el('div','selection-stats-list');
- const rows=[...counts.values()].sort((a,b)=>b.picks-a.picks||b.matches.size-a.matches.size||a.name.localeCompare(b.name));
- if(!rows.length){
-   list.append(el('p','empty-state','Belum ada pilihan '+(isChar?'Character':'Map')+' direkodkan. Buka Match Detail, login Admin dan pilih sehingga 3 slot untuk setiap perlawanan.'));
- }else rows.forEach((item,i)=>{
-   let row=el('div','selection-stat-row');
-   row.append(el('span','selection-stat-rank',String(i+1).padStart(2,'0')));
-   const imageURL=catalog[item.name]?.image;
-   if(imageURL){const img=el('img','selection-stat-image');img.src=imageURL;img.alt=item.name;img.loading='lazy';img.onerror=()=>{img.replaceWith(el('span','selection-stat-placeholder','?'))};row.append(img)}
-   else row.append(el('span','selection-stat-placeholder',isChar?'◉':'▧'));
-   let info=el('div','selection-stat-info');info.append(el('strong','',item.name));info.append(el('small','',item.matches.size+' perlawanan · '+item.completed+' pilihan dalam perlawanan selesai'));row.append(info);
-   let score=el('strong','selection-stat-total',String(item.picks));row.append(score);
-   list.append(row);
- });
- panel.append(list);
 }
 
 
