@@ -143,3 +143,7 @@
  .character-workspace-info .character-profile-detail{padding:12px!important}
 }
 @media(prefers-reduced-motion:reduce){.character-workspace-list .character-standing-row{transition:none!important}}
+
+
+.character-country{display:inline-flex;align-items:center;gap:8px;margin:1px 0 15px;padding:7px 11px;border:1px solid #e1e8f1;border-radius:8px;background:#f8fafc;color:#283c58;font-size:12px;font-weight:750}
+.character-country-flag{display:block;width:27px;height:18px;object-fit:cover;border-radius:2px;border:1px solid #e0e5ee}
