@@ -33,7 +33,7 @@ let head=el('div','bracket-match-head');head.append(el('span','mid',id));if(live
 col.append(stack);root.append(col)})}$('summary').textContent=`${n} players • ${Object.values(state).filter(x=>x.winner).length} completed matches`;renderTabContent(state)}
 
 function renderTabContent(state){
- const tabNames=['Overview','Brackets','Standings','Matches','Stats','Character','Map'];
+ const tabNames=['Overview','Brackets','Standings','Matches','Stats','Players','Character','Map'];
  const nav=$('tabs');nav.replaceChildren();
  tabNames.forEach(name=>{const btn=el('button','tab-button'+(activeTab===name?' active':''),name);btn.type='button';btn.addEventListener('click',()=>{activeTab=name;renderTabContent(recompute())});nav.append(btn)});
  $('bracketPanel').hidden=activeTab!=='Brackets';
@@ -49,6 +49,9 @@ function renderTabContent(state){
  const more=(id)=>{let match=state[id],cfg=setting(roundKey(id));let payload={id,players:[match.a||'TBD',match.b||'TBD'],score:match.score||null,format:cfg.need===2?'BO3':'BO5',datetime:cfg.datetime||'',live:!!liveMatches[id],photos:playerPhotos,selection:JSON.parse(localStorage.getItem('tekken-selection-'+id)||'{}')};window.open('match-v3.html#'+encodeURIComponent(JSON.stringify(payload)),'_blank','noopener')};
  if(activeTab==='Character'||activeTab==='Map'){
     renderSelectionStats(panel,state,activeTab);return;
+ }
+ if(activeTab==='Players'){
+    renderPlayersTab(panel,state,more);return;
  }
  if(activeTab==='Overview'){
   let recent=completed.slice(-5).reverse();panel.append(el('h3','','Recent results'));
@@ -66,6 +69,120 @@ function renderTabContent(state){
  }
 }
 
+
+
+function renderPlayersTab(panel,state,openMatch){
+  const allIds=Object.keys(state);
+  const finished=allIds.map(id=>({id,...state[id]})).filter(m=>m.a&&m.b&&m.winner);
+  const all=allIds.map(id=>({id,...state[id]})).filter(m=>m.a&&m.b);
+  const profiles=names.map((name,seed)=>{
+    const history=all.filter(m=>m.a===name||m.b===name);
+    const done=history.filter(m=>m.winner);
+    const wins=done.filter(m=>m.winner===name).length, losses=done.length-wins;
+    let setsFor=0,setsAgainst=0;const chars=new Map(),maps=new Map();
+    history.forEach(m=>{
+      if(m.winner&&m.score){const isA=m.a===name;setsFor+=Number(isA?m.score.a:m.score.b)||0;setsAgainst+=Number(isA?m.score.b:m.score.a)||0}
+      const selection=readMatchSelection(m.id);
+      const side=m.a===name?0:1;
+      for(let i=1;i<=3;i++){
+        const char=selection['char'+side+'_'+i]||(i===1?selection['char'+side]:'');
+        if(char)chars.set(char,(chars.get(char)||0)+1);
+        const stage=selection['stage'+i]||(i===1?selection.stage:'');
+        if(stage)maps.set(stage,(maps.get(stage)||0)+1);
+      }
+    });
+    return {name,seed,history,done,wins,losses,played:done.length,setsFor,setsAgainst,
+      winrate:done.length?Math.round(wins/done.length*100):0,chars,maps};
+  });
+  const head=el('div','players-toolbar');
+  const search=el('input','players-search');search.type='search';search.placeholder='Cari nama pemain...';
+  search.setAttribute('aria-label','Cari pemain');head.append(search);
+  const sort=el('select','players-sort');
+  [['seed','Susunan peserta'],['wins','Kemenangan tertinggi'],['name','Nama A–Z']].forEach(([v,label])=>{
+    const o=el('option','',label);o.value=v;sort.append(o)
+  });
+  head.append(sort);panel.append(head);
+  const summary=el('div','dash-summary');
+  [['Peserta',profiles.length],['Perlawanan selesai',finished.length],['Rekod aktif',profiles.filter(p=>p.played>0).length]].forEach(([label,value])=>{
+    const b=el('div','dash-card');b.append(el('small','',label));b.append(el('strong','',String(value)));summary.append(b)
+  });panel.append(summary);
+  const list=el('div','players-grid');panel.append(list);
+  const detail=el('section','player-detail');detail.hidden=true;panel.append(detail);
+  let chosen=null;
+  function playerPic(name){
+    const img=el('img','players-avatar');
+    img.alt='Avatar '+name;img.loading='lazy';
+    const fallback='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#eff3f8"/><circle cx="32" cy="24" r="12" fill="#92a6bf"/><path d="M9 64c1-19 10-28 23-28s22 9 23 28" fill="#92a6bf"/></svg>';
+    const safe='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fallback);
+    img.src=playerPhotos[name]||safe;img.onerror=()=>{img.onerror=null;img.src=safe};return img;
+  }
+  function miniStat(label,value){
+    const b=el('div','player-stat');b.append(el('small','',label));b.append(el('strong','',String(value)));return b;
+  }
+  function draw(){
+    list.replaceChildren();
+    let rows=profiles.filter(p=>p.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+    if(sort.value==='wins')rows.sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.seed-b.seed);
+    else if(sort.value==='name')rows.sort((a,b)=>a.name.localeCompare(b.name));
+    else rows.sort((a,b)=>a.seed-b.seed);
+    if(!rows.length){list.append(el('p','empty-state','Tiada pemain ditemui.'));return}
+    rows.forEach(p=>{
+      const row=el('button','player-list-item'+(chosen===p.name?' selected':''));
+      row.type='button';
+      row.append(playerPic(p.name));
+      const label=el('div','player-list-meta');label.append(el('strong','',p.name));
+      label.append(el('small','',p.played+' dimainkan · '+p.wins+' W · '+p.losses+' L'));row.append(label);
+      row.append(el('span','player-list-rate',p.winrate+'%'));
+      row.addEventListener('click',()=>showPlayer(p));list.append(row);
+    });
+  }
+  function showPlayer(p){
+    chosen=p.name;detail.hidden=false;detail.replaceChildren();
+    const heading=el('div','player-profile-heading');
+    const identity=el('div','player-profile-identity');identity.append(playerPic(p.name));
+    const namesBlock=el('div','');namesBlock.append(el('small','', 'PLAYER PROFILE · SEED '+(p.seed+1)));
+    namesBlock.append(el('h3','',p.name));identity.append(namesBlock);heading.append(identity);
+    const close=el('button','player-close','×');close.type='button';close.setAttribute('aria-label','Tutup profil');close.addEventListener('click',()=>{chosen=null;detail.hidden=true;draw()});heading.append(close);
+    detail.append(heading);
+    const stats=el('div','player-stat-grid');
+    [['Played',p.played],['Wins',p.wins],['Losses',p.losses],['Win Rate',p.winrate+'%'],['Sets Won',p.setsFor],['Sets Lost',p.setsAgainst]].forEach(([l,v])=>stats.append(miniStat(l,v)));
+    detail.append(stats);
+    function showSelections(title,map,catalog){
+      const section=el('div','player-profile-section');section.append(el('h4','',title));
+      if(!map.size)section.append(el('p','empty-state','Belum ada pilihan direkodkan.'));
+      else{
+        const wrap=el('div','player-pick-list');
+        [...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([name,count])=>{
+          const entry=el('div','player-pick');
+          const url=catalog[name]?.image;
+          if(url){const img=el('img','player-pick-image');img.src=url;img.alt=name;img.loading='lazy';img.onerror=()=>img.replaceWith(el('span','player-pick-image','?'));entry.append(img)}
+          entry.append(el('span','',name));entry.append(el('strong','',String(count)));wrap.append(entry);
+        });
+        section.append(wrap);
+      }
+      detail.append(section);
+    }
+    showSelections('Character digunakan (pilihan)',p.chars,tournamentCatalogs.Character||{});
+    showSelections('Map / Stage (pilihan)',p.maps,tournamentCatalogs.Map||{});
+    const section=el('div','player-profile-section');section.append(el('h4','','Sejarah perlawanan'));
+    if(!p.history.length)section.append(el('p','empty-state','Belum ada perlawanan untuk pemain ini.'));
+    else{
+      [...p.history].reverse().forEach(m=>{
+        const row=el('button','player-history-item');row.type='button';
+        const opponent=m.a===p.name?m.b:m.a;
+        const stage=el('span','',m.id+' · vs '+opponent);
+        const status=m.winner?(m.winner===p.name?'WIN':'LOSS'):'PENDING';
+        const badge=el('span','player-history-status '+status.toLowerCase(),status);
+        const result=el('strong','',m.score?((m.a===p.name?m.score.a:m.score.b)??'–')+' : '+((m.a===p.name?m.score.b:m.score.a)??'–'):'– : –');
+        row.append(stage,badge,result);row.addEventListener('click',()=>openMatch(m.id));section.append(row);
+      })
+    }
+    detail.append(section);
+    draw();detail.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  search.addEventListener('input',draw);sort.addEventListener('change',draw);draw();
+  panel.append(el('p','panel-hint','Statistik dikira daripada keputusan dan pilihan yang tersedia dalam pelayar ini; perlawanan belum tamat tidak dikira sebagai kemenangan atau kekalahan.'));
+}
 
 const tekkenRoster=["Alisa Bosconovitch","Anna Williams","Armor King","Asuka Kazama","Azucena Milagros Ortiz Castillo","Bob","Bryan Fury","Claudio Serafino","Clive Rosfield","Devil Jin","Eddy Gordo","Fahkumram","Feng Wei","Heihachi Mishima","Hwoarang","Jack-8","Jin Kazama","Jun Kazama","Kazuya Mishima","King","Kuma","Kunimitsu","Lars Alexandersson","Lee Chaolan","Leo","Leroy Smith","Lidia Sobieska","Lili","Ling Xiaoyu","Marshall Law","Miary Zo","Nina Williams","Panda","Paul Phoenix","Raven","Reina","Sergei Dragunov","Shaheen","Steve Fox","Victor Chevalier","Yoshimitsu","Zafina"];
 let tournamentCatalogs={Character:{},Map:{}};
