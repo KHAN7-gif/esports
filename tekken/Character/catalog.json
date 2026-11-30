@@ -63,6 +63,10 @@
     "image": "https://tk8.tekken-official.jp/images/character/jack8/btn.png",
     "source": "official-link"
   },
+  "Jin Kazama": {
+    "image": "https://tk8.tekken-official.jp/images/character/jin/btn.png",
+    "source": "official-link"
+  },
   "Jun Kazama": {
     "image": "https://tk8.tekken-official.jp/images/character/jun/btn.png",
     "source": "official-link"
@@ -161,6 +165,10 @@
   },
   "Yoshimitsu": {
     "image": "https://tk8.tekken-official.jp/images/character/yoshimitsu/btn.png",
+    "source": "official-link"
+  },
+  "Zafina": {
+    "image": "https://tk8.tekken-official.jp/images/character/zafina/btn.png",
     "source": "official-link"
   }
 }
