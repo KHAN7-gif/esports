@@ -8,7 +8,8 @@
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#arena-underground"
   },
   "Urban Square (Evening)": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square-evening"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square-evening",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st02_NeoCity.png"
   },
   "Urban Square": {
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#urban-square",
@@ -27,7 +28,8 @@
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#rebel-hangar"
   },
   "Fallen Destiny": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#fallen-destiny"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#fallen-destiny",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/02/T_UI_SS_Stage_Panel_st07_FinalBattle.png"
   },
   "Descent into Subconscious": {
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#descent-into-subconscious",
@@ -70,10 +72,12 @@
     "reference": "https://tekkenwarehouse.com/tekken8/stages/#seaside-resort"
   },
   "Genmaji Temple": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#genmaji-temple"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#genmaji-temple",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/09/T_UI_SS_Stage_Panel_st18_Shiren.png"
   },
   "Genmaji Temple (daytime)": {
-    "reference": "https://tekkenwarehouse.com/tekken8/stages/#genmaji-temple-daytime"
+    "reference": "https://tekkenwarehouse.com/tekken8/stages/#genmaji-temple-daytime",
+    "image": "https://tekkenwarehouse.com/wp-content/uploads/2024/09/T_UI_SS_Stage_Panel_st18_Shiren_Battle1.png"
   },
   "Phoenix Gate": {
     "image": "https://image.api.playstation.com/vulcan/ap/rnd/202412/0604/432da4a475318f5848ae1b5358747b35115c66af2922e403.png",
