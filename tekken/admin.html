@@ -154,7 +154,7 @@ function renderPlayersTab(panel,state,openMatch){
         const wrap=el('div','player-pick-list');
         [...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([name,count])=>{
           const entry=el('div','player-pick');
-          const url=catalog[name]?.image;
+          const url=catalog[name]?.portrait||catalog[name]?.image;
           if(url){const img=el('img','player-pick-image');img.src=url;img.alt=name;img.loading='lazy';img.onerror=()=>img.replaceWith(el('span','player-pick-image','?'));entry.append(img)}
           entry.append(el('span','',name));entry.append(el('strong','',String(count)));wrap.append(entry);
         });
@@ -285,20 +285,23 @@ function renderSelectionStats(panel,state,tab){
 
 
 function renderCharacterGallery(panel,state,counts,catalog){
- panel.append(el('p','panel-hint','Character Standings — kedudukan berdasarkan jumlah penggunaan sepanjang kejohanan. Klik Character untuk statistik penuh.'));
+ panel.append(el('p','panel-hint','Character Standings — klik watak untuk memaparkan profil, gambar dan sejarah perlawanan di sebelah kanan.'));
  panel.append(el('p','panel-hint','Data direkodkan dalam pelayar ini sahaja. Pilihan Character tidak semestinya menunjukkan watak yang digunakan dalam setiap round.'));
- let search=el('input','character-search');search.type='search';search.placeholder='Cari Character...';search.setAttribute('aria-label','Cari Character');
- panel.append(search);
- let grid=el('div','character-standing-list');panel.append(grid);
- let detail=el('section','character-detail');detail.hidden=true;panel.append(detail);
+ const workspace=el('div','character-workspace stage-workspace');panel.append(workspace);
+ const standingsSide=el('section','character-workspace-list stage-workspace-list');workspace.append(standingsSide);
+ const detailSide=el('aside','character-workspace-info stage-workspace-info');workspace.append(detailSide);
+ let search=el('input','character-search');search.type='search';search.placeholder='Cari Character...';search.setAttribute('aria-label','Cari Character');standingsSide.append(search);
+ let grid=el('div','character-standing-list');standingsSide.append(grid);
+ let detail=el('section','character-detail character-profile-detail');detail.hidden=true;detailSide.append(detail);
+ const emptyDetail=el('div','stage-detail-empty');emptyDetail.append(el('strong','','Character Profile'));emptyDetail.append(el('p','','Pilih Character daripada ranking untuk melihat profil, statistik dan sejarah perlawanan.'));detailSide.append(emptyDetail);
  const names=[...new Set([...tekkenRoster,...Object.keys(catalog),...counts.keys()])].sort((a,b)=>a.localeCompare(b));
  let selected=null;
  function openCharacter(name){
-  selected=name;detail.hidden=false;detail.replaceChildren();
+  selected=name;detail.hidden=false;emptyDetail.hidden=true;detail.replaceChildren();
   const item=counts.get(name)||{picks:0,matches:new Set(),completed:0};
   const title=el('div','character-detail-heading');
-  title.append(el('h3','',name));
-  let close=el('button','character-detail-close','×');close.title='Tutup statistik';close.setAttribute('aria-label','Tutup statistik');close.onclick=()=>{selected=null;detail.hidden=true;draw()};title.append(close);detail.append(title);
+  const nameArea=el('div','character-profile-titles');nameArea.append(el('h3','',name));if(catalog[name]?.subtitle)nameArea.append(el('p','character-profile-subtitle',catalog[name].subtitle));title.append(nameArea);
+  let close=el('button','character-detail-close','×');close.title='Tutup statistik';close.setAttribute('aria-label','Tutup statistik');close.onclick=()=>{selected=null;detail.hidden=true;emptyDetail.hidden=false;draw()};title.append(close);detail.append(title);
   const hero=el('div','character-detail-hero');
   const url=catalog[name]?.image;
   if(url){let image=el('img','character-detail-image');image.src=url;image.alt=name;image.onerror=()=>image.replaceWith(el('div','character-gallery-placeholder','TIADA GAMBAR'));hero.append(image)}
@@ -316,7 +319,7 @@ function renderCharacterGallery(panel,state,counts,catalog){
     row.append(el('small','',sideUsed.join(' | ')||'Direkodkan'));
     let score=(st?.score?.a??'–')+' : '+(st?.score?.b??'–');row.append(el('span','',score));detail.append(row)});
   draw();
-  detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(window.matchMedia('(max-width: 900px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
  }
  function draw(){
   grid.replaceChildren();
@@ -327,7 +330,7 @@ function renderCharacterGallery(panel,state,counts,catalog){
   if(!visible.length){grid.append(el('p','empty-state','Tiada Character ditemui.'));return}
   const max=Math.max(1,...rows.map(r=>r.used));
   const heading=el('div','character-standing-head');
-  ['#','CHARACTER','PILIHAN','MATCHES','SELESAI',''].forEach(x=>heading.append(el('span','',x)));
+  ['#','CHARACTER','PILIHAN',''].forEach(x=>heading.append(el('span','',x)));
   grid.append(heading);
   visible.forEach(item=>{
    const name=item.name;
@@ -343,9 +346,8 @@ function renderCharacterGallery(panel,state,counts,catalog){
    const bar=el('div','character-standing-bar');const progress=el('span','');progress.style.width=(item.used/max*100)+'%';bar.append(progress);description.append(bar);
    identity.append(description);btn.append(identity);
    btn.append(el('strong','character-standing-value',String(item.used)));
-   btn.append(el('span','character-standing-secondary',String(item.matches)));
-   btn.append(el('span','character-standing-secondary',String(item.completed)));
    btn.append(el('span','character-standing-arrow','›'));
+   btn.setAttribute('aria-pressed',String(name===selected));
    btn.addEventListener('click',()=>openCharacter(name));grid.append(btn);
   });
  }
