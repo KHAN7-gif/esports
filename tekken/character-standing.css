@@ -36,3 +36,18 @@
  .character-standing-filters{flex-wrap:wrap}
  .character-standing-filters select{max-width:100%;flex:1}
 }
+
+
+/* Stage Standings uses the same ranked presentation as Character Standings. */
+.stage-standing-list .stage-standing-row{text-decoration:none!important;cursor:pointer}
+.stage-standing-list .stage-standing-row:hover{text-decoration:none!important}
+.stage-standing-list .stage-standing-photo,.stage-standing-list .stage-standing-fallback{width:96px;height:58px;object-fit:cover;object-position:center;border-radius:8px}
+.stage-standing-list .stage-standing-fallback{display:grid;place-items:center;font-size:23px}
+.stage-standing-list .character-standing-text strong{color:#1a2c46}
+@media(max-width:700px){
+ .stage-standing-list .stage-standing-photo,.stage-standing-list .stage-standing-fallback{width:66px;height:48px}
+ .stage-standing-list .character-standing-value{font-size:16px}
+}
+@media(max-width:390px){
+ .stage-standing-list .stage-standing-photo,.stage-standing-list .stage-standing-fallback{width:54px;height:45px}
+}
