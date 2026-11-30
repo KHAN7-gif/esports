@@ -53,14 +53,17 @@
   border:0!important;border-radius:0!important
 }
 .character-tile .character-tile-name{
-  position:absolute!important;bottom:0!important;left:0!important;right:0!important;z-index:3!important;
+  position:absolute!important;
+  bottom:5px!important;left:11%!important;right:11%!important;z-index:4!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
-  padding:3px 5px!important;min-height:22px!important;
-  font-size:clamp(8px,.85vw,11px)!important;line-height:1.12!important;
-  font-weight:800!important;letter-spacing:.005em!important;
-  background:#e72570!important;color:white!important;text-align:center!important;
+  padding:5px 6px!important;min-height:25px!important;
+  font-size:clamp(8px,.82vw,11px)!important;line-height:1.15!important;
+  font-weight:800!important;letter-spacing:.006em!important;
+  background:#ed1463!important;color:#fff!important;
+  border:1px solid #fff5!important;border-radius:4px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.20)!important;
+  text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;
   overflow:hidden!important;text-overflow:ellipsis!important;
-  white-space:normal!important;overflow-wrap:anywhere!important
 }
 .character-tile .character-tile-count{
   position:absolute!important;top:5px!important;right:20%!important;z-index:4!important;
@@ -84,7 +87,7 @@
 @media(max-width:690px){
  .character-gallery{grid-template-columns:repeat(4,minmax(0,1fr))!important;--roster-gap:3px}
  .character-gallery .character-tile{aspect-ratio:.83!important}
- .character-tile .character-tile-name{font-size:9px!important;min-height:23px!important;padding:3px!important}
+ .character-tile .character-tile-name{left:8%!important;right:8%!important;bottom:4px!important;font-size:9px!important;min-height:24px!important;padding:3px 4px!important}
  .character-tile .character-tile-count{top:3px!important;right:16%!important;font-size:9px!important}
  .dashboard-panel:has(.character-gallery){padding:14px 10px 35px!important}
 }
