@@ -96,96 +96,38 @@ button.progressive-score:hover {box-shadow:inset 0 0 0 1px currentColor}
 
 .placement-round{display:inline-block;font-size:.75rem;font-weight:600;line-height:1.4;padding:4px 8px;margin:0 0 9px;border:1px solid var(--placement-line);border-radius:5px;color:var(--placement-ink);background:#ffffff8f}
 
-/* Mata per ends: cip hijau = dapat point, merah = tiada point tambahan, kuning = seri */
-.end-points{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:20px;padding:0 7px;margin-left:6px;border-radius:999px;border:1px solid;font-size:.6875rem;font-weight:700;line-height:1;white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}
-.end-points:empty{display:none}
-.end-points.tone-win{color:#18623a;background:#d9f0e0;border-color:#8fc9a0}
-.end-points.tone-lose{color:#a52e24;background:#fbdcd8;border-color:#e6a49b}
-.end-points.tone-draw{color:#795600;background:#fff0b8;border-color:#e2ca78}
-.ends-points-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.8125rem;line-height:1.5;color:#7a6257;margin:10px 0 0}
-.ends-points-legend .end-points{margin-left:0}
-
-/* Kolum +Mata berasingan di sebelah setiap skor */
-#editor .ends-table{table-layout:auto}
-#editor .ends-table th.ends-label{width:16%;text-align:left}
-#editor .ends-table th.ends-sub{width:28%}
-#editor .ends-table th.ends-sub-pts{width:14%}
-#editor .ends-table th.ends-sub{font-size:.75rem;font-weight:600;color:#8a7266;padding-top:6px;padding-bottom:6px}
-#editor .ends-table td.ends-pts-cell{text-align:center;vertical-align:middle;padding:2px 4px;background:#fff}
-#editor .ends-table td.ends-pts-cell .end-points{margin-left:0}
-
-/* ===== Remarks: UI dikemas kini + kesan hover (aksen oren) ===== */
-#editor{background:linear-gradient(180deg,#fffaf5 0%,#ffffff 42%)}
-#editor .eyebrow{background:linear-gradient(90deg,#ab442d 0%,#e86924 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
-#editor .ends-table-heading h3{color:#171b13}
-#editor .ends-team{background:linear-gradient(160deg,var(--result-bg,#fff7f2) 0%,#ffffff 120%);transition:transform .2s ease,box-shadow .2s ease}
-#editor .ends-big-score{text-shadow:0 1px 0 rgba(255,255,255,.7)}
-#editor .ends-table{border-collapse:separate;border-spacing:0}
-#editor .ends-table thead th{background:linear-gradient(180deg,#fff6f0 0%,#fde4d4 100%);color:#8a3a22}
-#editor .ends-table thead th.ends-sub{background:#fff3ea;color:#9f301b}
-#editor .ends-table thead th .ends-column-brand{transition:transform .2s ease}
-#editor .ends-number{font-weight:800;color:#8a3a22}
-#editor .ends-table tbody tr{transition:background-color .18s ease}
-#editor .ends-table td{transition:background-color .18s ease,box-shadow .18s ease}
-#editor .ends-value b{display:inline-block;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-#editor .end-points{background-image:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0));transition:transform .18s ease,box-shadow .18s ease}
-#editor .ends-legend span{transition:transform .18s ease,box-shadow .18s ease}
-#cancel,#extraEnd{transition:background-color .18s ease,transform .12s ease,box-shadow .18s ease}
-#cancel:active,#extraEnd:active{transform:scale(.97)}
-@media (hover:hover){
- #editor .ends-table tbody tr:hover td{background-image:linear-gradient(rgba(232,105,36,.08),rgba(232,105,36,.08))}
- #endsBody tr:hover .ends-number{color:#e86924}
- #endsBody td.ends-value:hover b,#endsBody td.ends-value:hover input{transform:scale(1.08)}
- #endsBody td.ends-value:hover{box-shadow:inset 0 0 0 2px rgba(232,105,36,.45)}
- #endsBody td.ends-pts-cell:hover .end-points{transform:translateY(-2px) scale(1.06);box-shadow:0 6px 12px -6px rgba(171,68,45,.4)}
- #editor .ends-table thead th:hover .ends-column-brand{transform:translateY(-2px) scale(1.05)}
- #editor .ends-table thead th.ends-sub:hover{color:#e86924}
- #editor .ends-team:hover{transform:translateY(-3px);box-shadow:0 14px 26px -14px rgba(171,68,45,.45)}
- #editor .ends-legend span:hover{transform:translateY(-2px);box-shadow:0 6px 12px -8px rgba(171,68,45,.5)}
- #cancel:hover{background:#fff0e9;border-color:#e86924;box-shadow:0 4px 10px -6px rgba(232,105,36,.7)}
- #extraEnd:hover{background:#ffe9dc;border-color:#e86924;box-shadow:0 4px 10px -6px rgba(232,105,36,.8)}
-}
-@media (prefers-reduced-motion:reduce){#editor *,#editor *::before,#editor *::after{transition:none!important;animation:none!important}}
-
-/* +Mata: tanpa kotak, nombor sahaja berwarna mengikut hasil */
-#editor .ends-table td.ends-pts-cell .end-points{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;height:auto!important;border-radius:0;font-size:1rem;font-weight:800;line-height:1.2}
-#editor .ends-table td.ends-pts-cell .end-points.tone-win{color:#18623a}
-#editor .ends-table td.ends-pts-cell .end-points.tone-lose{color:#a52e24}
-#editor .ends-table td.ends-pts-cell .end-points.tone-draw{color:#795600}
-@media (hover:hover){#endsBody td.ends-pts-cell:hover .end-points{transform:scale(1.12);box-shadow:none!important}}
-
-/* ===== Tab jadual: palet oren (ganti emas & coklat gelap) ===== */
-.schedule-view>.tabs button{background:#fff6ef;color:#8a3a22;border-color:#f1c9a8}
-.schedule-view>.tabs button:hover{background:#ffe4d2;color:#6b2a16;border-color:#e86924}
-.schedule-view>.tabs button.active,.ko-mode button.active,.ko-round-tabs button.active,.unified-layout button.active{background:linear-gradient(180deg,#f58a4a 0%,#e86924 100%);color:#fff;border-color:#ffb27f;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -8px rgba(232,105,36,.75)}
-.ko-mode button,.unified-layout button{background:#2a1c15;color:#ffd2b0;border-color:#6b3a24}
-.ko-mode button:hover,.unified-layout button:hover{background:#4a2a1c;color:#fff1e6}
-.unified-layout{background:#2a1c15;border-color:#6b3a24}
-.ko-jump{background:linear-gradient(90deg,#ab442d 0%,#c4531f 100%);border-color:#e86924}
-.ko-jump button{color:#fff5ee}
-.ko-jump button.active,.ko-jump button:hover{background:#fff0e6;color:#8a3a22}
-.ko-round-tabs button.active{border-color:#ffb27f}
-@media (hover:hover){
- .schedule-view>.tabs button:hover,.ko-mode button:hover,.unified-layout button:hover{transform:translateY(-1px)}
- .schedule-view>.tabs button,.ko-mode button,.unified-layout button,.ko-round-tabs button{transition:background-color .18s ease,color .18s ease,transform .15s ease,box-shadow .18s ease}
-}
-
-/* Gambar profil lalai: silhouette abu-abu untuk semua pemain tanpa foto */
-.photo-placeholder{background:#f4f1ef url("https://static.vecteezy.com/system/resources/previews/063/477/529/non_2x/neutral-gray-silhouette-of-male-avatar-defoult-photo-placeholder-with-short-hair-for-anonymous-profile-picture-with-minimalist-style-suitable-for-various-social-media-platforms-and-websites-vector.jpg") center / cover no-repeat!important;color:transparent!important}
-.photo-placeholder span,.photo-placeholder small{display:none!important}
-
-/* Menu burger untuk skrin kecil */
-.burger{display:none;width:44px;height:44px;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:transparent;border:1px solid #345046;border-radius:10px;cursor:pointer;padding:0}
-.burger span{display:block;width:20px;height:2px;border-radius:2px;background:#fff;transition:transform .2s ease,opacity .2s ease}
-.burger[aria-expanded="true"]{background:#214536;border-color:#e86924}
-.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
-.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-@media(max-width:700px){
- aside{display:grid;grid-template-columns:1fr auto;align-items:center;position:sticky;top:0;z-index:30;gap:0}
- .burger{display:flex}
- nav{display:none;grid-column:1/-1;margin-top:12px;overflow:visible;gap:6px}
- aside.menu-open nav{display:grid}
- nav button{white-space:normal;padding:12px 14px;font-size:.95rem}
- nav button.active{border-left:3px solid #e86924}
-}
+/* Wilayah Persekutuan: red, blue, yellow and white. Result colors remain semantic. */
+:root{--wp-blue:#082b6f;--wp-blue-deep:#061d4c;--wp-red:#d62b35;--wp-yellow:#ffce32;--wp-line:#dce4f0;--wp-muted:#5d6c85;color:#182b49;background:#f4f7fc;color-scheme:light}
+body{background:#f4f7fc}
+aside{background:var(--wp-blue);border-top:5px solid var(--wp-red);box-shadow:inset 0 -4px var(--wp-yellow)}
+.brand,.brand span{color:white}.brand small,.aside-label,.aside-bottom{color:#d4e1fc}.aside-bottom{border-color:#33528c}
+nav button{color:#edf3ff}nav button.active{background:var(--wp-yellow);color:#102b59;box-shadow:inset 4px 0 var(--wp-red)}nav button:hover{background:#173f83;color:white}nav button.active:hover{background:#ffda59;color:#102b59}
+button{border-color:var(--wp-line);color:var(--wp-blue);background:white}button:hover{background:#edf3ff;border-color:#b7c9e9}
+.primary,.profile-open,.tabs button.active,.team-report-tabs button.active{background:var(--wp-red);border-color:var(--wp-red);color:white}.primary:hover,.profile-open:hover{background:#b51e2a;border-color:#b51e2a;color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b88600;outline-offset:3px}
+h1,h2,h3,.team-name,.points{color:var(--wp-blue)}header p,.note,.stat label,.stat small,.panel-head span,.section-title p,footer,.demo{color:var(--wp-muted)}.eyebrow{color:#b51e2a}.toolbar,footer{border-color:var(--wp-line)}.demo i{background:var(--wp-red)}
+.pill{background:var(--wp-yellow);color:#102b59}.tag{background:#eaf0ff;color:var(--wp-blue)}
+.hero{background:var(--wp-blue);border-bottom:4px solid var(--wp-yellow);box-shadow:inset 5px 0 var(--wp-red)}.hero h2,.hero .eyebrow{color:white}.hero p{color:#dbe6ff}.hero button{background:var(--wp-yellow);border-color:var(--wp-yellow);color:#102b59}.hero button:hover{background:#ffdd68}.hero .bowl{background:radial-gradient(circle at 35% 30%,#6288c4,#103b7c 65%,#061d4c);border-color:#7b9acb}.hero .bowl.second{background:radial-gradient(circle at 35% 30%,#fff0a0,#ffce32 65%,#a67800)}
+.stat,.panel,.team-card,.roster-card,.player-tile,.overview-group{border-color:var(--wp-line);background:white}.panel-head{border-color:#e7edf6}.qual{background:#eef4ff}th{background:#f0f4fb;color:#4b6080}td{border-bottom-color:#e7edf6}.badge{background:#eaf0ff;color:var(--wp-blue)}.match-meta{background:#f0f4fb;color:var(--wp-muted)}.champion{background:#fff9df;border-color:#e4c763}.champion strong{color:var(--wp-blue)}
+.roster-cover{background:#eef3ff;border-color:var(--wp-line)}.roster-cover .pill{background:white;border-color:#cbd8ef;color:var(--wp-blue)}.team-identity p,.player-content p,.roster-body small,.region-line,.team-compact-facts{color:var(--wp-muted)}.team-compact-facts b{color:var(--wp-blue)}
+.record{background:#f5f8fe;border-color:var(--wp-line)}.record span{color:var(--wp-muted);border-color:var(--wp-line)}.record b,.record span:first-child b{color:var(--wp-blue)}.role-chip{color:var(--wp-blue);background:#f3f6fc;border-color:var(--wp-line)}.captain-mark{background:var(--wp-yellow);color:#102b59}
+.roster-controls input,.roster-controls select,.profile-fields input,.profile-fields select,.captain-select select,.team-card input{border-color:#ccd8ec;color:#182b49;background-color:white}.profile-fields label,.captain-select{color:#405675}.overview-group>summary{color:var(--wp-blue)}
+dialog,#profileDialog,#editor{background:white;color:#182b49;border-color:#ccd8ec;box-shadow:0 24px 80px #061d4c33}dialog::backdrop{background:#061d4c99}dialog p,#profileDialog p{color:var(--wp-muted)}#profileDialog .profile-modal-top{border-color:var(--wp-line)}#editor .eyebrow{color:#b51e2a}#toast{background:var(--wp-blue)}
+.ends-team-name{color:#182b49}.ends-match-meta,.match-info{background:#f5f8fe;border-color:var(--wp-line);color:var(--wp-muted)}.match-info b,.match-info strong{color:#182b49}.ends-table-heading>span{color:var(--wp-muted)}#editor .ends-table th{background:#eef3fc;color:#405675}#editor .ends-table td{border-bottom-color:#dce4f0}.ends-table-wrap{border-color:var(--wp-line)!important}#scoreForm>.actions{border-color:var(--wp-line)}
+/* Blue tournament canvas and white match cards. */
+#content.schedule-view{background:var(--wp-blue-deep);border-color:#163b78;box-shadow:inset 0 4px var(--wp-red)}.schedule-view .section-title h2{color:white}.schedule-view .section-title p,.schedule-view>.note{color:#ccd9f2}
+.unified-total{background:#16366b;border-color:#42639a;color:#eef3ff}.unified-switchbar{border-color:#2c477a}.unified-scopes button{background:#102e60;border-color:#466397;color:#edf3ff}.unified-scopes button>span{background:#28487e;color:white}.unified-scopes button.active{background:var(--wp-yellow);border-color:var(--wp-yellow);color:#102b59}.unified-scopes button.active>span{background:#fff0af;color:#102b59}.unified-scopes button:hover{background:#254b86;color:white}.unified-scopes button.active:hover{background:#ffdd68;color:#102b59}
+.unified-layout{background:#102e60;border-color:#466397}.unified-layout button{color:#e0eaff}.unified-layout button.active{background:white;color:var(--wp-blue)}.unified-layout button:hover{background:#254b86;color:white}.unified-layout button.active:hover{background:#edf3ff;color:var(--wp-blue)}
+.unified-filters label{color:#dbe6ff}.unified-filters select{color:var(--wp-blue);border-color:#cbd8ef;background-color:white}.unified-clear{background:transparent;color:#e4edff;border-color:#6680ad}.unified-clear:hover{background:#254b86;color:white}.unified-results-summary,.unified-results-summary>strong,.matchface-heading,.ko-column>h3{color:#fff0af}.unified-results-summary>span,.matchface-heading>span,.unified-pagination{color:#ccdaf3}
+.schedule-view .pagination button,.schedule-view .unified-pagination button{background:#102e60;color:#edf3ff;border-color:#6680ad}.schedule-view .pagination button:hover,.schedule-view .unified-pagination button:hover{background:#254b86;color:white}.pagination-bottom,.unified-break-info{border-color:#345080}.unified-break-info{color:#ccdaf3}.unified-break-info summary{color:#ffdf72}.unified-bracket-note{border-color:var(--wp-yellow);color:#d3dff6}.unified-bracket-note>b{color:#ffdf72}
+.matchface-card{background:white;border-color:#d5dff0;box-shadow:0 6px 18px #0000001f}.matchface-status{background:var(--wp-yellow);border-color:#e5b71c;color:#102b59;box-shadow:0 3px 8px #061d4c1a}.matchface-top,.matchface-number small,.matchface-meta{color:var(--wp-muted)}.matchface-team>strong,.matchface-score{color:var(--wp-blue)}.matchface-score>span{color:#8192af}.matchface-meta{border-color:var(--wp-line);scrollbar-color:#a6b9d9 transparent}.matchface-crest{box-shadow:0 0 0 4px #edf2fa}.matchface-crest .state-flag{border-color:var(--wp-line)}.matchface-actions button{background:#edf3ff;color:var(--wp-blue);border-color:#b9cbee}.matchface-actions button:hover{background:var(--wp-blue);border-color:var(--wp-blue);color:white}.matchface-actions button:disabled{background:#eef1f6;color:#7b8ba4;border-color:#dce4f0}
+.schedule-view>.tabs button,.ko-round-tabs button{background:white;color:var(--wp-blue);border-color:#cbd8ef}.schedule-view>.tabs button.active,.ko-round-tabs button.active,.ko-mode button.active{background:var(--wp-yellow);color:#102b59;border-color:var(--wp-yellow);box-shadow:none}.ko-mode button{background:#102e60;border-color:#466397;color:#edf3ff}.ko-format,.ko-help,.ko-column-count,.ko-node-label{color:#ccdaf3}.ko-jump{background:var(--wp-blue);border-color:#6680ad}.ko-jump button{color:white}.ko-jump button.active,.ko-jump button:hover{background:var(--wp-yellow);color:#102b59}.ko-mini,.ko-mini-row{background:white;border-color:#d5dff0}.ko-mini:hover{background:white;box-shadow:0 0 0 2px var(--wp-yellow)}.ko-mini-row+.ko-mini-row{border-top-color:var(--wp-line)}.ko-mini-identity,.ko-mini-row>b{color:var(--wp-blue)}.ko-mini-row.ko-win>b{color:#18623a}.ko-empty,.ko-no-matches{background:#102e60;border-color:#6680ad;color:#dbe6ff}.ko-empty b,.ko-no-matches h3{color:#ffdf72}.ko-placement{border-color:#466397}.ko-champion{background:#fff9df;border-color:var(--wp-yellow);color:var(--wp-blue)}.ko-bracket-scroll{scrollbar-color:#ffce32 #17366b}
+.team-analytics{border-color:var(--wp-line)}.team-report-heading>span,.team-kpis span,.team-kpis small,.team-form,.team-result-time,.team-result-top,.team-opponent>span,.team-own-score>span,.team-result-stats{color:var(--wp-muted)}.team-report-tabs button{background:#f3f6fc;border-color:var(--wp-line);color:var(--wp-blue)}.team-report-tabs button.active{background:var(--wp-red);border-color:var(--wp-red);color:white}.team-group-snapshot{background:#f5f8fe;border-color:var(--wp-line);color:#405675}.team-kpis>div,.team-history{background:#f8faff;border-color:var(--wp-line)}.team-kpis strong,.team-history>summary,.team-own-score>b{color:var(--wp-blue)}.team-result-card{border-color:var(--wp-line)}.team-result-stats{border-color:var(--wp-line)}.team-result-actions button{background:#edf3ff;color:var(--wp-blue);border-color:#b9cbee}
+@media print{aside{box-shadow:none}body{background:white}#content.schedule-view{background:white;box-shadow:none}.schedule-view .section-title h2,.schedule-view .section-title p,.unified-results-summary,.unified-results-summary>strong,.unified-results-summary>span,.matchface-heading,.matchface-heading>span,.ko-column>h3,.ko-column-count,.ko-node-label{color:#182b49}.matchface-card{box-shadow:none}}
+.match-info-grid{background:#f5f8fe;border-color:var(--wp-line)}.match-info-grid dt{color:var(--wp-muted)}.match-info-grid dd{color:#182b49}.match-info-grid input{color:#182b49;border-color:#cbd8ef}.team-report-note{color:var(--wp-muted)!important}.team-history>summary>span{color:var(--wp-muted)}
+/* Consistent flag colors for every tab and subtab. */
+.tabs button,.team-report-tabs button{background:white;border-color:#bdcde6;color:var(--wp-blue);box-shadow:none}.tabs button:hover,.team-report-tabs button:hover{background:#eaf0ff;border-color:#839fce;color:var(--wp-blue)}
+.tabs button.active,.team-report-tabs button.active,.schedule-view>.tabs button.active,.unified-scopes button.active,.unified-layout button.active,.ko-round-tabs button.active,.ko-mode button.active,.ko-jump button.active{background:var(--wp-yellow);border-color:var(--wp-yellow);color:#102b59;box-shadow:inset 0 -3px var(--wp-red);font-weight:700}
+.tabs button.active:hover,.team-report-tabs button.active:hover,.schedule-view>.tabs button.active:hover,.unified-scopes button.active:hover,.unified-layout button.active:hover,.ko-round-tabs button.active:hover,.ko-mode button.active:hover,.ko-jump button.active:hover{background:#ffdc62;color:#102b59}
+.ko-jump{background:#10316b;border-color:#5877aa}.ko-jump button{background:transparent;color:white}.ko-jump button:hover{background:#244c88;color:white}.ko-jump button.active{background:var(--wp-yellow);color:#102b59}.ko-round-tabs button:hover,.ko-mode button:hover,.schedule-view>.tabs button:hover{background:#eaf0ff;color:var(--wp-blue);border-color:#a6bbdf}
+.unified-layout button.active{border-radius:6px}.unified-layout button:not(.active):hover{background:#244c88;color:white}
