@@ -1,0 +1,27 @@
+/* Distinct white public and admin interfaces */
+:root{color-scheme:light}
+.public-portal #auth,.public-portal .controls,.public-portal .names,.public-portal .notice.admin-only,.public-portal #loginDialog{display:none!important}
+.public-portal header{padding:18px 20px!important}
+.public-portal .pill{background:#edf3f8!important;border:1px solid #d9e5f0!important;color:#294767!important;font-weight:700}
+.public-portal .tabs{top:78px!important}
+.admin-portal header{padding:15px 20px!important}
+.admin-portal .portal-link{display:inline-flex;align-items:center;min-height:37px;padding:8px 12px;border-radius:9px;border:1px solid #d9e2ee;color:#28466a!important;background:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.admin-portal .portal-link:hover{background:#f2f6fb!important}
+.admin-portal:not(.admin) .names{display:none!important}
+.admin-portal:not(.admin) .controls{display:none!important}
+.admin-portal .controls.admin-only{background:#f8fafc!important}
+.admin-portal .tabs{top:78px!important}
+.public-match-page .admin-edit,.public-match-page #adminToggle{display:none!important}
+.public-match-page .actions{justify-content:center!important}
+.public-match-page .actions .primary{min-width:130px}
+.public-match-page .edit-hint{display:none!important}
+.admin-match-page .edit-hint{color:#6b7890!important}
+@media(max-width:650px){
+ .public-portal header,.admin-portal header{padding:12px!important}
+ .public-portal .tabs,.admin-portal .tabs{top:73px!important}
+ .admin-portal .portal-link{font-size:11px;min-height:33px;padding:6px 8px}
+ .admin-portal header h1,.public-portal header h1{font-size:16px!important}
+ .admin-portal .pill,.public-portal .pill{font-size:10px!important;padding:5px 7px!important}
+ .admin-portal #auth{font-size:12px!important;padding:7px!important}
+ .admin-portal header>div:last-child{gap:5px!important;flex-wrap:wrap;justify-content:flex-end}
+}
