@@ -1,6 +1,30 @@
 {
+  "Alisa Bosconovitch": {
+    "image": "https://tk8.tekken-official.jp/images/character/alisa/btn.png",
+    "source": "official-link"
+  },
+  "Anna Williams": {
+    "image": "https://tk8.tekken-official.jp/images/character/anna/btn.png",
+    "source": "official-link"
+  },
+  "Armor King": {
+    "image": "https://tk8.tekken-official.jp/images/character/armor_king/btn.png",
+    "source": "official-link"
+  },
   "Asuka Kazama": {
     "image": "https://tk8.tekken-official.jp/images/character/asuka/btn.png",
+    "source": "official-link"
+  },
+  "Azucena Milagros Ortiz Castillo": {
+    "image": "https://tk8.tekken-official.jp/images/character/azucena/btn.png",
+    "source": "official-link"
+  },
+  "Bob": {
+    "image": "https://tk8.tekken-official.jp/images/character/bob/btn.png",
+    "source": "official-link"
+  },
+  "Bryan Fury": {
+    "image": "https://tk8.tekken-official.jp/images/character/bryan/btn.png",
     "source": "official-link"
   },
   "Claudio Serafino": {
@@ -15,8 +39,24 @@
     "image": "https://tk8.tekken-official.jp/images/character/devil_jin/btn.png",
     "source": "official-link"
   },
+  "Eddy Gordo": {
+    "image": "https://tk8.tekken-official.jp/images/character/eddy/btn.png",
+    "source": "official-link"
+  },
+  "Fahkumram": {
+    "image": "https://tk8.tekken-official.jp/images/character/fahkumram/btn.png",
+    "source": "official-link"
+  },
+  "Feng Wei": {
+    "image": "https://tk8.tekken-official.jp/images/character/feng/btn.png",
+    "source": "official-link"
+  },
   "Heihachi Mishima": {
     "image": "https://tk8.tekken-official.jp/images/character/heihachi/btn.png",
+    "source": "official-link"
+  },
+  "Hwoarang": {
+    "image": "https://tk8.tekken-official.jp/images/character/hwoarang/btn.png",
     "source": "official-link"
   },
   "Jack-8": {
@@ -27,20 +67,96 @@
     "image": "https://tk8.tekken-official.jp/images/character/jun/btn.png",
     "source": "official-link"
   },
+  "Kazuya Mishima": {
+    "image": "https://tk8.tekken-official.jp/images/character/kazuya/btn.png",
+    "source": "official-link"
+  },
   "King": {
     "image": "https://tk8.tekken-official.jp/images/character/king/btn.png",
+    "source": "official-link"
+  },
+  "Kuma": {
+    "image": "https://tk8.tekken-official.jp/images/character/kuma/btn.png",
+    "source": "official-link"
+  },
+  "Kunimitsu": {
+    "image": "https://tk8.tekken-official.jp/images/character/kunimitsu/btn.png",
+    "source": "official-link"
+  },
+  "Lars Alexandersson": {
+    "image": "https://tk8.tekken-official.jp/images/character/lars/btn.png",
+    "source": "official-link"
+  },
+  "Lee Chaolan": {
+    "image": "https://tk8.tekken-official.jp/images/character/lee/btn.png",
+    "source": "official-link"
+  },
+  "Leo": {
+    "image": "https://tk8.tekken-official.jp/images/character/leo/btn.png",
+    "source": "official-link"
+  },
+  "Leroy Smith": {
+    "image": "https://tk8.tekken-official.jp/images/character/leroy/btn.png",
+    "source": "official-link"
+  },
+  "Lidia Sobieska": {
+    "image": "https://tk8.tekken-official.jp/images/character/lidia/btn.png",
+    "source": "official-link"
+  },
+  "Lili": {
+    "image": "https://tk8.tekken-official.jp/images/character/lili/btn.png",
+    "source": "official-link"
+  },
+  "Ling Xiaoyu": {
+    "image": "https://tk8.tekken-official.jp/images/character/xiaoyu/btn.png",
+    "source": "official-link"
+  },
+  "Marshall Law": {
+    "image": "https://tk8.tekken-official.jp/images/character/law/btn.png",
     "source": "official-link"
   },
   "Miary Zo": {
     "image": "https://tk8.tekken-official.jp/images/character/miary_zo/btn.png",
     "source": "official-link"
   },
+  "Nina Williams": {
+    "image": "https://tk8.tekken-official.jp/images/character/nina/btn.png",
+    "source": "official-link"
+  },
+  "Panda": {
+    "image": "https://tk8.tekken-official.jp/images/character/panda/btn.png",
+    "source": "official-link"
+  },
+  "Paul Phoenix": {
+    "image": "https://tk8.tekken-official.jp/images/character/paul/btn.png",
+    "source": "official-link"
+  },
   "Raven": {
     "image": "https://tk8.tekken-official.jp/images/character/raven/btn.png",
     "source": "official-link"
   },
+  "Reina": {
+    "image": "https://tk8.tekken-official.jp/images/character/reina/btn.png",
+    "source": "official-link"
+  },
+  "Roger Jr.": {
+    "image": "https://tk8.tekken-official.jp/images/character/roger_jr/btn.png",
+    "source": "official-link"
+  },
+  "Sergei Dragunov": {
+    "image": "https://tk8.tekken-official.jp/images/character/dragunov/btn.png",
+    "source": "official-link"
+  },
   "Shaheen": {
     "image": "https://tk8.tekken-official.jp/images/character/shaheen/btn.png",
+    "source": "official-link"
+  },
+  "Steve Fox": {
+    "image": "https://tk8.tekken-official.jp/images/character/steve/btn.png",
+    "source": "official-link"
+  },
+  "Victor Chevalier": {
+    "image": "https://tk8.tekken-official.jp/images/character/victor/btn.png",
     "source": "official-link"
   },
   "Yoshimitsu": {
