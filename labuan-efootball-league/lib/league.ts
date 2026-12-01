@@ -90,7 +90,7 @@ export function validateLeague(d:League){
   if(d.groups.length!==d.settings.groupCount)throw Error('Bilangan kumpulan tidak sepadan.');
   const members=d.groups.flatMap(g=>g.members);if(members.length!==ids.size||new Set(members).size!==ids.size||members.some(id=>!ids.has(id)))throw Error('Setiap peserta mesti dalam satu kumpulan.');
   const sizes=d.groups.map(g=>g.members.length);if(new Set(sizes).size!==1||d.settings.qualify>=sizes[0]||![2,4,8,16,32].includes(d.groups.length*d.settings.qualify))throw Error('Konfigurasi kelayakan tidak sah.');
-  for(const g of d.groups){const pairs=new Set<string>();for(const m of g.games){check(m);if(!g.members.includes(m.home)||!g.members.includes(m.away)||m.eh!==null||m.ea!==null||m.ph!==null||m.pa!==null)throw Error('Kumpulan BO1 tidak mempunyai masa tambahan atau penalti.');const pair=[m.home,m.away].sort().join('|');if(pairs.has(pair))throw Error('Perlawanan kumpulan berulang.');pairs.add(pair)}if(pairs.size!==g.members.length*(g.members.length-1)/2)throw Error('Jadual kumpulan tidak lengkap.')}
+  for(const g of d.groups){const pairs=new Set<string>();for(const m of g.games){check(m);if(!g.members.includes(m.home)||!g.members.includes(m.away)||m.eh!==null||m.ea!==null||m.ph!==null||m.pa!==null)throw Error('Kumpulan BO1 tidak mempunyai masa tambahan atau penalti.');const pair=[m.home,m.away].sort().join('|');pairs.add(pair)}if(pairs.size!==g.members.length*(g.members.length-1)/2)throw Error('Jadual kumpulan tidak lengkap.')}
  }else if(d.rounds.length&&!d.manualKnockout)throw Error('Kumpulan diperlukan.');
  if(d.manualKnockout||d.thirdPlace||d.rounds.some(r=>r.some(t=>t.mode))){validateKnockout(d,check);return d;}
  // Rebuild the expected bracket from preceding results to reject inconsistent progression.
