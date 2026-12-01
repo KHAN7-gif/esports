@@ -128,6 +128,11 @@ function renderRoundStats(){
    tooltip.textContent=((data.players?.[p.side]||'Player '+(p.side+1))+(perfect?' · PERFECT (dummy)':'')+' · '+p.seconds+' saat · jumlah terkumpul '+clock(p.cumulative));
    const secondsLabel=tag('text',{x:p.x,y:p.side===0?55:176,'text-anchor':'middle','font-size':15,'font-weight':750,fill:p.side===0?'#f887bc':'#9ec4ff'});
    secondsLabel.textContent=p.seconds+'s';
+   if(perfect){
+    // Draw P inside the existing yellow PERFECT scoring dot.
+    const perfectLetter=tag('text',{x:p.x,y:p.y+3.7,'text-anchor':'middle','font-size':11,'font-weight':900,fill:'#211700','pointer-events':'none'});
+    perfectLetter.textContent='P';
+   }
 
   }
   const roundTotal=coords.reduce((sum,p)=>sum+p.seconds,0);
