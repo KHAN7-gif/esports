@@ -124,13 +124,13 @@ body{background:#fff!important;color:#172235!important}
 
 
 /* MATCH DETAIL RESPONSIVE TRIPTYCH
-   Desktop: PLAYER 1 | STAGE / MAP | PLAYER 2
+   Desktop: PLAYER 1 | PLAYER 2; STAGE / MAP below both
    Tablet: both fighters above a centered full-width stage section
-   Phone: vertical, no sideways overflow
+   Phone: PLAYER 1, PLAYER 2, then STAGE / MAP
 */
 @media(min-width:1101px){
  .modal{max-width:1480px!important;width:calc(100% - 48px)!important}
- .fighter-stage-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,1.08fr) minmax(0,1fr)!important;grid-template-areas:"player1 stage player2";gap:clamp(12px,1.5vw,22px)!important;align-items:stretch!important}
+ .fighter-stage-layout{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"player1 player2" "stage stage";gap:clamp(12px,1.5vw,22px)!important;align-items:stretch!important}
 }
 .fighter-stage-layout{width:100%;min-width:0}
 .fighter-stage-layout > .roster-player-group:first-child{grid-area:player1}
@@ -149,7 +149,7 @@ body{background:#fff!important;color:#172235!important}
 .fighter-stage-layout .selection-slot:not(:has(.character-art:not([hidden])))::before{grid-column:1!important;grid-row:1/4!important;width:64px!important;height:70px!important}
 .fighter-stage-layout .selection-slot .slot-name{grid-column:2!important;grid-row:2!important;text-align:left!important;min-height:0!important;font-size:12px!important}
 .fighter-stage-layout .selection-slot .admin-chip{grid-column:2!important;grid-row:3!important;justify-self:start!important}
-.fighter-stage-layout .stage-list{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+.fighter-stage-layout .stage-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
 .fighter-stage-layout .stage-slot{min-height:0!important;padding:9px!important;gap:7px!important}
 .fighter-stage-layout .stage-slot .stage-banner{height:clamp(94px,10vw,130px)!important}
 .fighter-stage-layout .stage-slot .slot-name{min-height:0!important;font-size:12px!important}
@@ -165,7 +165,7 @@ body{background:#fff!important;color:#172235!important}
  .fighter-stage-layout .stage-slot .stage-banner{height:110px!important}
 }
 @media(max-width:700px){
- .fighter-stage-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"player1" "stage" "player2";gap:12px!important}
+ .fighter-stage-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"player1" "player2" "stage";gap:12px!important}
  .fighter-stage-layout > .roster-player-group,.fighter-stage-layout > .stage-card{padding:12px!important}
  .fighter-stage-layout .selection-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
  .fighter-stage-layout .selection-slot{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;justify-items:center!important;text-align:center!important;gap:5px!important;padding:8px 4px!important;min-height:0}
