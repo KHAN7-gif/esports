@@ -310,28 +310,6 @@ body{background:#fff!important;color:#172235!important}
 .round-grid .score-row-two{border-bottom:2px solid rgba(50,99,161,.3)!important}
 
 
-/* Admin-only Match Editor — editable round scores, mobile-friendly. */
-.match-score-editor{margin:20px 0;border:1px solid #d5e0ec;border-radius:16px;background:#f8fbff;padding:clamp(14px,2vw,22px)}
-.match-score-editor[hidden],body:not(.admin) .match-score-editor{display:none!important}
-.match-editor-heading h3{margin:0 0 6px;color:#19314f;font-size:15px;font-weight:850;letter-spacing:.035em}
-.match-editor-heading p{margin:0 0 17px;font-size:12px;color:#61758f;line-height:1.6}
-.match-editor-rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
-.match-editor-round{min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:9px;border:1px solid #dce5ef;border-radius:10px;background:#fff;padding:12px}
-.match-editor-round>strong{grid-column:1/-1;color:#263b5a;font-size:13px}
-.match-editor-player{display:flex;flex-direction:column;gap:5px;min-width:0}
-.match-editor-player span{font-size:11px;color:#53647f;font-weight:700;overflow-wrap:anywhere}
-.match-editor-player select{width:100%;min-width:0;border:1px solid #cdd8e6;border-radius:8px;background:white;color:#172b49;padding:10px 8px;font-size:15px}
-.match-editor-player select:focus-visible{outline:2px solid #d53277;outline-offset:2px}
-.match-editor-feedback{min-height:17px;margin:12px 0 5px;font-size:12px;color:#416a47;font-weight:700}
-.match-editor-feedback[data-error="true"]{color:#b0224d}
-.match-editor-preview{display:block;margin:0 0 10px;font-size:14px;color:#1d3959}
-.match-editor-actions{display:flex;flex-wrap:wrap;gap:9px}
-.match-editor-actions button{border:1px solid #cbd6e4;border-radius:9px;padding:11px 15px;background:white;color:#294569;font-size:13px;font-weight:800;cursor:pointer}
-.match-editor-actions .match-editor-save{color:white;background:#224269;border-color:#224269}
-.match-editor-actions button:hover{filter:brightness(.96)}
-@media(max-width:520px){.match-editor-rounds{grid-template-columns:1fr}.match-editor-round{grid-template-columns:1fr 1fr}.match-score-editor{padding:12px}}
-
-
 /* Up to five selected TEKKEN 8 stages per match. */
 .fighter-stage-layout .stage-list,.stage-card .stage-list{
   grid-template-columns:repeat(5,minmax(0,1fr))!important;
@@ -404,4 +382,42 @@ body{background:#fff!important;color:#172235!important}
   grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
  }
  .fighter-stage-layout .roster-player-group .selection-slot{min-width:0!important}
+}
+
+
+/* Match Momentum has final match scores at the far right, aligned with each fighter. */
+.round-momentum-aligned .momentum-chart-row{
+ display:grid!important;
+ grid-template-columns:clamp(88px,15%,160px) minmax(0,1fr) clamp(46px,6%,74px)!important;
+ gap:clamp(5px,1vw,13px)!important;
+ align-items:stretch!important;
+ min-width:0!important;
+}
+.round-momentum-aligned .momentum-chart-row>svg{
+ display:block!important;width:100%!important;min-width:0!important;
+}
+.round-momentum-aligned .momentum-score-column{
+ display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+ gap:16px;min-width:0;padding:26px 0 49px;
+ border-left:1px solid #353535;
+}
+.round-momentum-aligned .momentum-score-value{
+ display:grid;place-items:center;
+ font-variant-numeric:tabular-nums;
+ font-size:clamp(26px,3vw,46px);
+ font-weight:900;line-height:1;letter-spacing:-.04em;
+}
+.round-momentum-aligned .momentum-score-pink{color:#f04498}
+.round-momentum-aligned .momentum-score-blue{color:#77adfb}
+.round-momentum-aligned .momentum-editor>p{font-size:12px}
+@media(max-width:700px){
+ .round-momentum-aligned .momentum-chart-row{
+  grid-template-columns:minmax(67px,22%) minmax(0,1fr) 38px!important;
+  gap:3px!important;
+ }
+ .round-momentum-aligned .momentum-score-column{padding:15px 0 29px;gap:6px}
+ .round-momentum-aligned .momentum-score-value{font-size:clamp(20px,5vw,30px)}
+}
+@media(min-width:701px) and (max-width:1100px){
+ .round-momentum-aligned .momentum-score-column{padding:27px 0 52px}
 }
