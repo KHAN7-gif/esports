@@ -280,18 +280,6 @@ body{background:#fff!important;color:#172235!important}
 }
 
 
-/* Player names appear once in Round Momentum; compact matching identifiers below. */
-.round-grid .score-player-identifier{display:inline-flex!important;align-items:center!important;gap:9px!important;white-space:nowrap!important;overflow:visible!important;font-size:13px!important;font-weight:800!important;letter-spacing:.035em!important;color:#203c5f!important;padding:8px 7px!important}
-.round-grid .score-player-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d62c78;flex:0 0 11px}
-.round-grid .score-player-two .score-player-dot{background:#3263a1}
-.round-grid .score-player-one{color:#a52364!important}
-.round-grid .score-player-two{color:#285493!important}
-@media(max-width:600px){
- .round-grid .score-player-identifier{font-size:12px!important;gap:5px!important;padding:5px 3px!important}
- .round-grid .score-player-dot{width:9px;height:9px;flex-basis:9px}
-}
-
-
 /* Score grid without redundant PLAYER / P1 / P2 column.
    Both rows remain visually identified by their momentum colors. */
 .round-scroll .round-grid,.round-grid{
@@ -310,3 +298,13 @@ body{background:#fff!important;color:#172235!important}
 @media(max-width:600px){
  .round-grid,.round-scroll .round-grid{grid-template-columns:repeat(var(--rounds),minmax(0,1fr)) minmax(50px,.25fr)!important}
 }
+
+
+/* Final match score layout: no player-key gutter or legacy P1/P2 legend. */
+.round-scroll .round-grid,.round-grid{
+ grid-template-columns:repeat(var(--rounds),minmax(0,1fr)) minmax(48px,.24fr)!important;
+}
+.round-grid>.score-player-identifier,.round-grid>.player-legend,.round-grid>.player-key{display:none!important}
+.round-grid .score-final{font-weight:850!important}
+.round-grid .score-row-one{border-bottom:2px solid rgba(214,44,120,.3)!important}
+.round-grid .score-row-two{border-bottom:2px solid rgba(50,99,161,.3)!important}
