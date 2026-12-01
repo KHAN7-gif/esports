@@ -416,15 +416,15 @@ function generateDummyTournament(){
     for(let r=1;r<=3;r++)selection['stage'+r]=demoStages[(i*2+r-1)%demoStages.length];
     // Demo-only point sequence for the Round Momentum chart; counts match each saved round score.
     selection.momentumRounds=sets.map((set,roundIndex)=>{
-      const aWins=Number(set.a)||0,bWins=Number(set.b)||0,points=[];
-      let aLeft=aWins,bLeft=bWins,step=0;
-      // Interleave points for visible rallies while preserving exact score totals.
-      while(aLeft+bLeft>0){
-        const preferA=(step+roundIndex+i)%3!==1;
-        const side=preferA?(aLeft>0?0:1):(bLeft>0?1:0);
-        points.push(side);if(side===0)aLeft--;else bLeft--;step++;
+      const scores=[Number(set.a),Number(set.b)],winner=scores[0]===3?0:1,loser=1-winner;
+      let wLeft=2,lLeft=scores[loser],points=[];
+      // Dummy scoring mirrors the first-to-three rule: last point always belongs to winner.
+      while(wLeft+lLeft>0){
+        const chooseLoser=lLeft>0&&(wLeft===0||(i+roundIndex+points.length)%2===1);
+        const side=chooseLoser?loser:winner;points.push(side);
+        if(side===winner)wLeft--;else lLeft--;
       }
-      return points;
+      points.push(winner);return points;
     });
     try{localStorage.setItem('tekken-selection-'+id,JSON.stringify(selection));dummyKeys.push(id)}catch(e){}
   }
