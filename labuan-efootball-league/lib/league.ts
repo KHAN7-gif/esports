@@ -4,10 +4,14 @@ const image=z.string().max(1500).refine(v=>!v||/^https:\/\//i.test(v),'Gunakan p
 const score=z.number().int().min(0).max(99).nullable();
 export const states=[['JHR','Johor'],['KDH','Kedah'],['KEL','Kelantan'],['MLK','Melaka'],['NSN','Negeri Sembilan'],['PHG','Pahang'],['PRK','Perak'],['PLS','Perlis'],['PNG','Pulau Pinang'],['SBH','Sabah'],['SWK','Sarawak'],['SEL','Selangor'],['TRG','Terengganu'],['KUL','WP Kuala Lumpur'],['LBN','WP Labuan'],['PJY','WP Putrajaya']] as const;
 export const playerSchema=z.object({id,placeholder:z.boolean().optional(),rankingName:z.string().max(80).optional(),state:z.string().refine(v=>!v||states.some(([code])=>code===v),'Negeri tidak sah.').optional(),ign:z.string().trim().min(1).max(80),name:z.string().max(120),club:z.string().max(100),teamColor:z.string().regex(/^$|^#[0-9a-fA-F]{6}$/,'Gunakan warna HEX seperti #215ED8.').optional(),clubNickname:z.string().regex(/^$|^[A-Z]{3}$/,"Nickname mesti 3 huruf A–Z.").optional(),photo:image,logo:image});
-export const gameSchema=z.object({id,home:id,away:id,hs:score,as:score,status:z.enum(['scheduled','live','completed']),date:z.string().max(30),motm:id.nullable(),minutesHome:z.number().int().min(1).max(95).nullable().optional(),minutesAway:z.number().int().min(1).max(95).nullable().optional(),eh:score,ea:score,ph:score,pa:score});
-export const groupSchema=z.object({id,name:z.string().max(40),members:z.array(id).min(2).max(16),games:z.array(gameSchema).max(120)});
+export const matchMinutes=z.string().regex(/^(90|90\+(?:[1-9]|10)|custom:\d{1,3})$/,'Minit bermain tidak sah.');
+export const minuteValue=(value:string|null|undefined)=>value?value.startsWith('custom:')?Number(value.slice(7))||0:90+(Number(value.split('+')[1])||0):0;
+export const minuteLabel=(value:string|null|undefined)=>value?value.startsWith('custom:')?Number(value.slice(7))+'′':value+'′':'—';
+export const sharedGameMinutes=(m:Pick<Game,'minutesPlayed'|'minutesHome'|'minutesAway'>)=>m.minutesPlayed??m.minutesHome??m.minutesAway??null;
+export const gameSchema=z.object({id,home:id,away:id,hs:score,as:score,status:z.enum(['scheduled','live','completed']),date:z.string().max(30),motm:id.nullable(),eh:score,ea:score,ph:score,pa:score,yellowHome:z.number().int().min(0).max(10).optional(),yellowAway:z.number().int().min(0).max(10).optional(),redHome:z.number().int().min(0).max(10).optional(),redAway:z.number().int().min(0).max(10).optional(),minutesPlayed:matchMinutes.nullable().optional(),minutesHome:matchMinutes.nullable().optional(),minutesAway:matchMinutes.nullable().optional()});
+export const groupSchema=z.object({id,name:z.string().max(40),members:z.array(id).min(2).max(16),games:z.array(gameSchema).max(240)});
 export const tieSchema=z.object({id,a:id,b:id,mode:z.enum(["bo3","aggregate"]).optional(),penalties:z.boolean().optional(),legs:z.array(gameSchema).min(1).max(3)});
-export const leagueSchema=z.object({referenceOnly:z.boolean().optional(),demo:z.boolean().optional(),title:z.string().trim().min(1).max(100),season:z.string().trim().min(1).max(60),players:z.array(playerSchema).max(128),groupSlots:z.array(z.array(id).max(16)).max(8).optional(),groups:z.array(groupSchema).max(16),manualKnockout:z.boolean().optional(),drawLocked:z.boolean().optional(),thirdPlace:tieSchema.optional(),rounds:z.array(z.array(tieSchema).min(1).max(16)).max(5),settings:z.object({knockoutMode:z.enum(["bo3","aggregate"]).optional(),knockoutPenalties:z.boolean().optional(),thirdPlacePlayoff:z.boolean().optional(),autoAdvance:z.boolean().optional(),showClubNickname:z.boolean().optional(),sharedThird:z.boolean().optional(),finalPenalties:z.enum(['extra-time','direct']).optional(),showFlags:z.boolean().optional(),groupCount:z.number().int().min(1).max(16),qualify:z.union([z.literal(1),z.literal(2),z.literal(4)]),finalLegs:z.union([z.literal(1),z.literal(2)])})});
+export const leagueSchema=z.object({referenceOnly:z.boolean().optional(),demo:z.boolean().optional(),title:z.string().trim().min(1).max(100),season:z.string().trim().min(1).max(60),players:z.array(playerSchema).max(128),groupSlots:z.array(z.array(id).max(16)).max(8).optional(),groups:z.array(groupSchema).max(16),manualKnockout:z.boolean().optional(),drawLocked:z.boolean().optional(),thirdPlace:tieSchema.optional(),rounds:z.array(z.array(tieSchema).min(1).max(16)).max(5),settings:z.object({groupMode:z.enum(["home","home-away"]).optional(),knockoutMode:z.enum(["bo3","aggregate"]).optional(),knockoutPenalties:z.boolean().optional(),thirdPlacePlayoff:z.boolean().optional(),autoAdvance:z.boolean().optional(),showClubNickname:z.boolean().optional(),sharedThird:z.boolean().optional(),finalPenalties:z.enum(['extra-time','direct']).optional(),showFlags:z.boolean().optional(),groupCount:z.number().int().min(1).max(16),qualify:z.union([z.literal(1),z.literal(2),z.literal(4)]),finalLegs:z.union([z.literal(1),z.literal(2)])})});
 export type Player=z.infer<typeof playerSchema>;
 export type Game=z.infer<typeof gameSchema>;
 export type Group=z.infer<typeof groupSchema>;
@@ -21,18 +25,27 @@ export function game(id:string,home:string,away:string):Game{return {id,home,awa
 export function groupRounds(g:Group){
  let ring:(string|null)[]=[...g.members];if(ring.length%2)ring.push(null);
  const key=(a:string,b:string)=>JSON.stringify([a,b].sort());
- const games=new Map(g.games.map(m=>[key(m.home,m.away),m]));
+ const games=new Map<string,Game[]>();for(const m of g.games){const k=key(m.home,m.away);games.set(k,[...(games.get(k)||[]),m]);}
  const rounds:{number:number;games:Game[];bye:string|null}[]=[];
  for(let round=1;round<ring.length;round++){
   const row:{number:number;games:Game[];bye:string|null}={number:round,games:[],bye:null};
   for(let i=0;i<ring.length/2;i++){
    const a=ring[i],b=ring[ring.length-1-i];
    if(a===null||b===null){row.bye=a??b;continue}
-   const m=games.get(key(a,b));if(m)row.games.push(m);
+   const m=games.get(key(a,b))?.[0];if(m)row.games.push(m);
   }
   rounds.push(row);ring=[ring[0],ring[ring.length-1],...ring.slice(1,-1)];
  }
+ const first=[...rounds];for(const r of first){const returns=r.games.flatMap(m=>games.get(key(m.home,m.away))?.slice(1)||[]);if(returns.length)rounds.push({number:r.number+first.length,games:returns,bye:r.bye});}
  return rounds;
+}
+export function setGroupMode(d:League,mode:'home'|'home-away'):League{
+ if((d.settings.groupMode||'home')===mode)return d;
+ if(d.rounds.length)throw Error('Mode kumpulan dikunci selepas kalah mati bermula.');
+ const groups=d.groups.map(g=>{const seen=new Set<string>(),first:Game[]=[],returns:Game[]=[];for(const m of g.games){const k=[m.home,m.away].sort().join('|');if(seen.has(k))returns.push(m);else{seen.add(k);first.push(m)}}
+ if(mode==='home'&&returns.some(m=>m.status!=='scheduled'||m.hs!==null||m.as!==null||m.date||m.motm))throw Error('Perlawanan Away sudah mempunyai rekod. Mode tidak boleh ditukar ke Home sahaja.');
+ return {...g,games:mode==='home'?first:[...first,...first.map(m=>game(m.id+'-return',m.away,m.home))]};});
+ return validateLeague({...d,settings:{...d.settings,groupMode:mode},groups});
 }
 export function groupTable(g:Group,players:Player[]){
  const rows=g.members.map(id=>({id,ign:players.find(p=>p.id===id)?.ign||'—',rankingName:players.find(p=>p.id===id)?.rankingName||players.find(p=>p.id===id)?.ign||'—',p:0,w:0,d:0,l:0,gf:0,ga:0,gd:0,pts:0}));
@@ -48,6 +61,7 @@ export function drawGroups(d:League,random:()=>number=Math.random):League{
  const groups:Group[]=Array.from({length:n},(_,i)=>({id:'g'+i,name:'Group '+String.fromCharCode(65+i),members:[],games:[]}));
  ids.forEach((v,i)=>groups[i%n].members.push(v));
  for(const g of groups){for(let i=0;i<g.members.length;i++)for(let j=i+1;j<g.members.length;j++)g.games.push(game(g.id+'-'+i+'-'+j,g.members[i],g.members[j]))}
+ if(d.settings.groupMode==='home-away')for(const g of groups)g.games.push(...g.games.map(m=>game(m.id+'-return',m.away,m.home)));
  return {...d,groups,groupSlots:groups.map(g=>[...g.members])};
 }
 export function totals(t:Tie){let a=0,b=0;for(const m of t.legs){if(m.hs===null||m.as===null)continue;if(m.home===t.a){a+=m.hs+(m.eh||0);b+=m.as+(m.ea||0)}else{a+=m.as+(m.ea||0);b+=m.hs+(m.eh||0)}}return {a,b}}
@@ -90,7 +104,7 @@ export function validateLeague(d:League){
   if(d.groups.length!==d.settings.groupCount)throw Error('Bilangan kumpulan tidak sepadan.');
   const members=d.groups.flatMap(g=>g.members);if(members.length!==ids.size||new Set(members).size!==ids.size||members.some(id=>!ids.has(id)))throw Error('Setiap peserta mesti dalam satu kumpulan.');
   const sizes=d.groups.map(g=>g.members.length);if(new Set(sizes).size!==1||d.settings.qualify>=sizes[0]||![2,4,8,16,32].includes(d.groups.length*d.settings.qualify))throw Error('Konfigurasi kelayakan tidak sah.');
-  for(const g of d.groups){const pairs=new Set<string>();for(const m of g.games){check(m);if(!g.members.includes(m.home)||!g.members.includes(m.away)||m.eh!==null||m.ea!==null||m.ph!==null||m.pa!==null)throw Error('Kumpulan BO1 tidak mempunyai masa tambahan atau penalti.');const pair=[m.home,m.away].sort().join('|');pairs.add(pair)}if(pairs.size!==g.members.length*(g.members.length-1)/2)throw Error('Jadual kumpulan tidak lengkap.')}
+  for(const g of d.groups){const pairs=new Map<string,Game[]>();for(const m of g.games){check(m);if(!g.members.includes(m.home)||!g.members.includes(m.away)||m.eh!==null||m.ea!==null||m.ph!==null||m.pa!==null)throw Error('Kumpulan BO1 tidak mempunyai masa tambahan atau penalti.');const pair=[m.home,m.away].sort().join('|');pairs.set(pair,[...(pairs.get(pair)||[]),m])}const expected=g.members.length*(g.members.length-1)/2,homeAway=d.settings.groupMode==='home-away'||[...pairs.values()].some(games=>games.length===2);if(pairs.size!==expected||[...pairs.values()].some(games=>games.length!==(homeAway?2:1)||(games.length===2&&games[0].home!==games[1].away)))throw Error('Jadual kumpulan tidak lengkap atau perlawanan kumpulan berulang.')}
  }else if(d.rounds.length&&!d.manualKnockout)throw Error('Kumpulan diperlukan.');
  if(d.manualKnockout||d.thirdPlace||d.rounds.some(r=>r.some(t=>t.mode))){validateKnockout(d,check);return d;}
  // Rebuild the expected bracket from preceding results to reject inconsistent progression.
@@ -139,6 +153,7 @@ export function manualGroups(d:League,slots:string[][]):League{
  const ids=slots.flat();if(ids.length!==d.players.length||new Set(ids).size!==ids.length||ids.some(id=>!d.players.some(p=>p.id===id)))throw Error('Setiap peserta mesti dipilih tepat sekali.');
  if(d.groups.length&&d.groups.every((g,i)=>g.members.length===slots[i].length&&g.members.every((id,j)=>id===slots[i][j])))return d;
  const groups:Group[]=slots.map((members,i)=>{const g:Group={id:'g'+i,name:'Group '+String.fromCharCode(65+i),members:[...members],games:[]};for(let a=0;a<members.length;a++)for(let b=a+1;b<members.length;b++)g.games.push(game(g.id+'-'+a+'-'+b,members[a],members[b]));return g});
+ if(d.settings.groupMode==='home-away')for(const g of groups)g.games.push(...g.games.map(m=>game(m.id+'-return',m.away,m.home)));
  return validateLeague({...d,groups,groupSlots:slots.map(g=>[...g]),rounds:[],thirdPlace:undefined,manualKnockout:undefined,drawLocked:false});
 }
 
