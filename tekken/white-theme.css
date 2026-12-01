@@ -156,3 +156,43 @@ footer{border-top:1px solid #eff2f7;background:#fff!important}
 .map-stage-link:hover{text-decoration:underline}
 @media(max-width:600px){.map-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.map-stage-details{padding:9px}.map-stage-details strong{font-size:12px}}
 @media(max-width:350px){.map-stage-grid{grid-template-columns:1fr}}
+
+
+/* STATS leaderboards: PERFECT and Minutes Played */
+.stats-subtabs{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:16px 0 13px;padding-bottom:12px;border-bottom:1px solid #e2eaf2}
+.stats-subtab{font:inherit;font-size:12px;font-weight:800;color:#59708d;background:#fff;border:1px solid #dce5ef;border-radius:9px;padding:10px 17px;cursor:pointer;transition:background .17s,border-color .17s,color .17s}
+.stats-subtab.active{color:#fff;background:#213f67;border-color:#213f67}
+.stats-subtab:hover:not(.active){background:#f2f7fc;border-color:#aabed4}
+.stats-subtab:focus-visible,.stats-leader-expand:focus-visible,.stats-leader-match:focus-visible{outline:2px solid #d53277;outline-offset:2px}
+.stats-subtab-view{min-width:0}
+.stats-leader-search{display:block;box-sizing:border-box;width:min(100%,720px);padding:12px 16px;border:1px solid #d7e1ec;border-radius:11px;background:#fff;color:#233753;font:inherit;font-size:14px;margin:14px 0 18px}
+.stats-leader-list{display:flex;flex-direction:column;gap:9px}
+.stats-leader-group{border:1px solid #e1e7f0;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 2px 7px rgba(22,45,74,.025)}
+.stats-leader-group:hover{border-color:#a7bdd5;box-shadow:0 6px 20px rgba(28,53,83,.065)}
+.stats-leader-row{display:grid;grid-template-columns:35px 58px minmax(0,1fr) minmax(60px,110px) 63px;align-items:center;gap:14px;min-height:84px;padding:10px 16px}
+.stats-leader-rank{font-size:17px;color:#71849d;font-weight:850;font-variant-numeric:tabular-nums}
+.stats-leader-group:first-child .stats-leader-rank{color:#b48a22}
+.stats-leader-photo{display:grid;place-items:center;width:58px;height:58px;object-fit:cover;border-radius:10px;background:linear-gradient(120deg,#edf3f8,#d7e3ed);color:#70879b;font-size:21px;font-weight:900}
+.stats-leader-body{display:flex;flex-direction:column;min-width:0;gap:5px}
+.stats-leader-body>strong{font-size:14px;color:#1d324e;overflow-wrap:anywhere}
+.stats-leader-body>small{font-size:11px;color:#7c8ca3}
+.stats-leader-bar{height:5px;width:min(220px,100%);background:#edf0f4;border-radius:5px;overflow:hidden}
+.stats-leader-bar span{display:block;height:100%;background:linear-gradient(90deg,#d53277,#f05a9b);border-radius:inherit}
+.stats-leader-value{font-size:20px;white-space:nowrap;text-align:right;color:#1e354e;font-weight:850;font-variant-numeric:tabular-nums}
+.stats-leader-expand{justify-self:end;padding:8px 10px;color:#274e79;background:#f3f7fc;border:1px solid #d5e1ee;border-radius:8px;cursor:pointer;font:inherit;font-size:11px;font-weight:800}
+.stats-leader-expand:hover{background:#e5effa}
+.stats-leader-history{display:flex;flex-direction:column;gap:0;padding:3px 18px 12px 108px;border-top:1px solid #e6ebf2}
+.stats-leader-history[hidden]{display:none!important}
+.stats-leader-match{display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:0;border-bottom:1px solid #edf0f4;text-align:left;padding:10px 0;color:#455d7a;font:inherit;font-size:12px;cursor:pointer}
+.stats-leader-match:hover{color:#c92b70}
+.stats-leader-match strong{white-space:nowrap;font-size:12px;color:#1d3655}
+@media(max-width:650px){
+ .stats-subtabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:9px;-webkit-overflow-scrolling:touch}
+ .stats-subtab{white-space:nowrap;padding:9px 12px;font-size:11px;flex-shrink:0}
+ .stats-leader-row{grid-template-columns:25px 43px minmax(0,1fr) 66px;gap:8px;padding:9px;min-height:68px}
+ .stats-leader-rank{font-size:13px}.stats-leader-photo{width:43px;height:45px;border-radius:8px}
+ .stats-leader-body>strong{font-size:12px}.stats-leader-body>small{font-size:10px;line-height:1.3}
+ .stats-leader-value{font-size:15px}.stats-leader-expand{grid-column:3 / -1;justify-self:end;padding:5px 9px;font-size:10px}
+ .stats-leader-history{padding:3px 12px 10px 18px}
+ .stats-leader-match{font-size:11px}.stats-leader-match strong{font-size:11px}
+}
