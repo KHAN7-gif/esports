@@ -6,6 +6,8 @@
 .bracket-live-button.is-live{background:#d21f3f!important;border-color:#d21f3f!important;color:#fff!important;animation:livePulse 1.1s infinite}
 .bracket-live-button.is-live:hover:not(:disabled){background:#a60f2d!important}
 .bracket-live-button:disabled{opacity:.38!important;cursor:not-allowed!important}
+.bracket-live-button.is-finished,.bracket-live-button.is-finished:disabled{background:#facc15!important;border-color:#eab308!important;color:#422006!important;opacity:1!important;cursor:default!important;animation:none!important}
+
 .bracket-live-button:focus-visible{outline:2px solid #e52e52!important;outline-offset:2px}
 @media(max-width:600px){.bracket-live-button{font-size:9px!important;padding:5px 7px!important}}
 </style><link rel="stylesheet" href="white-theme.css?v=3"><link rel="stylesheet" href="portal-layout.css?v=1"><link rel="stylesheet" href="character-roster.css?v=1"><link rel="stylesheet" href="character-standing.css?v=7"></head><body class="admin-portal"><header><div><h1>TEKKEN 8 <span style="color:#ef4d78">/</span> BRACKET</h1><small>Double Elimination Tournament</small></div><div style="display:flex;align-items:center;gap:8px"><a class="portal-link" href="./">Paparan Awam</a><span class="pill" id="mode">ADMIN · LOCKED</span><button id="auth">Admin Login</button></div></header><section class="controls admin-only"><label>Players <select id="count"><option>8</option><option selected>16</option><option>32</option></select></label><label>Default Format <select id="format"><option value="2">BO3</option><option value="3">BO5</option></select></label><button id="reset">Reset scores</button><button id="demo">Demo results</button><button id="dummyTournament" class="dummy-tournament-btn" type="button">Dummy Tournament</button><button id="clearDummy" type="button" hidden>Reset Dummy</button><span id="summary" class="muted"></span></section><details class="names"><summary>Edit nama peserta (satu nama setiap baris)</summary><textarea id="names"></textarea><p><button id="apply">Apply players</button></p></details><p class="notice admin-only">Admin: double-click tajuk setiap round untuk edit BO3 / BO5 serta tarikh dan masa. Klik skor akhir untuk pilih 0–3, atau skor R1/R2/R3 (dan R4/R5 bagi BO5) untuk pilih 0–3 bagi setiap pemain. Jumlah kemenangan round dikira automatik; pemenang mara selepas mencapai BO3 (2) atau BO5 (3). Skor yang berubah akan mengosongkan keputusan hiliran yang tidak lagi sepadan. Jika juara Losers menang Grand Final pertama, Grand Final Reset diaktifkan.</p><dialog id="loginDialog"><h2 style="margin:0">Admin Login</h2><p class="muted">Mod demo setempat: ini bukan sistem log masuk selamat untuk laman awam.</p><input id="pass" type="password" placeholder="Demo password"><div class="auth-actions"><button id="cancelLogin">Batal</button><button id="confirmLogin">Masuk Admin</button></div><p id="loginError" style="color:#ff8b9a"></p></dialog><nav class="tabs" id="tabs" aria-label="Tournament sections"></nav><section id="tab-content"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · ADMIN PORTAL · White Edition · Browser-local demo</footer><script>window.TEKKEN_ADMIN_PAGE=true;</script><script>
@@ -41,11 +43,13 @@ let lastTap=0;m.addEventListener('touchend',e=>{if(e.target.closest('button,inpu
 let head=el('div','bracket-match-head');head.append(el('span','mid',id));
 let controlsLive=el('div','bracket-live-controls');
 if(admin){
- const toggle=el('button','bracket-live-button'+(liveMatches[id]?' is-live':''),liveMatches[id]?'● LIVE':'GO LIVE');
- toggle.type='button';toggle.setAttribute('aria-pressed',liveMatches[id]?'true':'false');
- toggle.title=liveMatches[id]?'Tamatkan siaran LIVE':'Jadikan perlawanan LIVE';
- toggle.disabled=!st.a||!st.b||!!st.winner;
- if(toggle.disabled)toggle.title='LIVE hanya untuk perlawanan yang mempunyai dua pemain dan belum tamat';
+ const finished=!!st.winner;
+ const isLive=!finished&&!!liveMatches[id];
+ const toggle=el('button','bracket-live-button'+(finished?' is-finished':isLive?' is-live':''),finished?'FINISH':isLive?'● LIVE':'GO LIVE');
+ toggle.type='button';toggle.setAttribute('aria-pressed',isLive?'true':'false');
+ toggle.title=finished?'Keputusan akhir disahkan — perlawanan tamat':isLive?'Tamatkan siaran LIVE':'Jadikan perlawanan LIVE';
+ toggle.disabled=!st.a||!st.b||finished;
+ if(!finished&&toggle.disabled)toggle.title='LIVE hanya untuk perlawanan yang mempunyai dua pemain';
  toggle.addEventListener('click',e=>{
   e.stopPropagation();liveMatches[id]=!liveMatches[id];
   if(!liveMatches[id])delete liveMatches[id];
