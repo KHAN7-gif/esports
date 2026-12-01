@@ -38,18 +38,36 @@ function renderRoundStats(){
  // Existing matches may have round totals but no recorded point order.
  // Render a clearly labelled synthetic path only; never persist or present it as real events.
  const simulatedPoints=(roundIndex)=>{
-  const set=sets[roundIndex];
-  if(set?.a==null||set?.b==null)return [];
-  let a=Number(set.a),b=Number(set.b);
-  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a+b===0||a+b>30)return [];
-  const sequence=[];
-  while(a+b>0){
-   // Interleave both players where possible while respecting the recorded final totals.
-   const preferred=(sequence.length+roundIndex)%2;
-   const side=preferred===0?(a>0?0:1):(b>0?1:0);
-   sequence.push(side);if(side===0)a--;else b--;
+  const set=sets[roundIndex];if(set?.a==null||set?.b==null)return [];
+  const scores=[Number(set.a),Number(set.b)];
+  if(!scores.every(v=>Number.isInteger(v)&&v>=0)||Math.max(...scores)!==3||Math.min(...scores)>2)return [];
+  const winner=scores[0]===3?0:1,loser=1-winner;
+  let winLeft=2,loseLeft=scores[loser],points=[];
+  // The winner's third point is always the last point of a valid round.
+  while(winLeft+loseLeft>0){
+   const pickLoser=loseLeft>0&&(winLeft===0||(points.length+roundIndex)%2===1);
+   const side=pickLoser?loser:winner;points.push(side);
+   if(side===winner)winLeft--;else loseLeft--;
   }
-  return sequence;
+  points.push(winner);return points;
+ };
+ const validatedMomentum=(roundIndex)=>{
+  const raw=Array.isArray(momentum[roundIndex])?momentum[roundIndex]:[];
+  const points=[];let a=0,b=0;
+  for(const side of raw){
+   if(side!==0&&side!==1)break;
+   if(a===3||b===3)break;
+   points.push(side);if(side===0)a++;else b++;
+  }
+  // Old stale/invalid sequences must not override a completed round's true score.
+  const set=sets[roundIndex];
+  if(set?.a!=null&&set?.b!=null){
+   const sa=Number(set.a),sb=Number(set.b);
+   const complete=Math.max(sa,sb)===3&&Math.min(sa,sb)>=0&&Math.min(sa,sb)<=2;
+   if(!complete)return [];
+   if(points.length&&(a!==sa||b!==sb))return [];
+  }
+  return points;
  };
  let simulatedRounds=0;
  const wrapper=document.createElement('div');wrapper.className='round-momentum round-momentum-detailed round-momentum-aligned';
@@ -64,7 +82,7 @@ function renderRoundStats(){
  for(let i=0;i<count;i++){
   const x0=left+i*(right-left)/count,x1=left+(i+1)*(right-left)/count;
   if(i>0)tag('line',{x1:x0,y1:top,x2:x0,y2:bottom,stroke:'#484848','stroke-width':2,'stroke-dasharray':'7 8'});
-  const saved=Array.isArray(momentum[i])?momentum[i].filter(v=>v===0||v===1).slice(0,30):[];
+  const saved=validatedMomentum(i);
   const fallback=saved.length?[]:simulatedPoints(i);
   const events=saved.length?saved:fallback;
   if(fallback.length)simulatedRounds++;
@@ -96,7 +114,15 @@ function renderRoundStats(){
     btn.textContent='+ '+(data.players?.[side]||'Player '+(side+1));
     btn.onclick=()=>{if(!Array.isArray(selections.momentumRounds))selections.momentumRounds=[];
      if(!Array.isArray(selections.momentumRounds[i]))selections.momentumRounds[i]=[];
-     if(selections.momentumRounds[i].length>=30)return;
+     const sequence=validatedMomentum(i);
+     if(sequence.length!==selections.momentumRounds[i].length||sequence.filter(v=>v===0).length===3||sequence.filter(v=>v===1).length===3){
+      alert('Round tamat apabila pemain pertama mencapai 3 mata. Gunakan Undo atau semak skor round.');return;
+     }
+     const target=sets[i];
+     if(target?.a!=null&&target?.b!=null){
+      const used=sequence.filter(v=>v===side).length,limit=Number(target[side===0?'a':'b']);
+      if(used>=limit){alert('Jumlah mata tidak boleh melebihi skor round.');return}
+     }
      selections.momentumRounds[i].push(side);if(store())renderRoundStats()};
     row.append(btn);
    }
