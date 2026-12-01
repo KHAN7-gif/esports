@@ -9,7 +9,7 @@
 .selection-slot .slot-name{font-size:10px;line-height:1.15;word-break:break-word;min-height:24px;display:flex;align-items:center;justify-content:center;text-align:center}
 .selection-slot .admin-chip{font-size:10px;line-height:1.1;padding:5px 4px;min-height:26px;max-width:100%;white-space:nowrap}
 @media(max-width:530px){.selection-list{gap:3px}.selection-slot{padding:5px 2px;gap:4px}.selection-slot .character-art{width:34px;height:40px}.selection-slot .slot-heading{font-size:8px}.selection-slot .slot-name{font-size:9px;min-height:24px}.selection-slot .admin-chip{font-size:9px;padding:4px 2px}}
-</style><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="match-premium.css?v=2"><link rel="stylesheet" href="portal-layout.css?v=1"></head><body class="public-match-page"><div class="top"><strong>TEKKEN 8 / MATCH DETAILS</strong><a href="./">Bracket</a></div><main class="modal">
+</style><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="match-premium.css?v=3"><link rel="stylesheet" href="portal-layout.css?v=1"></head><body class="public-match-page"><div class="top"><strong>TEKKEN 8 / MATCH DETAILS</strong><a href="./">Bracket</a></div><main class="modal">
 <div class="modal-head"><div><div class="eyebrow">TEKKEN 8 TOURNAMENT</div><h1>Match details</h1></div><button class="icon-button" onclick="location.href='./'" title="Kembali">×</button></div>
 <section class="match-card"><div class="overline" id="matchID">MATCH RESULT</div><div class="main-score" id="bigScore">– : –</div><div class="status" id="status">PREVIEW</div>
 <div class="versus"><div class="fighter"><img id="photo0" class="portrait" alt="Player 1"><div class="side">PLAYER 1</div><h2 id="name0">TBD</h2></div><div class="fighter"><img id="photo1" class="portrait" alt="Player 2"><div class="side">PLAYER 2</div><h2 id="name1">TBD</h2></div></div>
@@ -43,14 +43,59 @@ function renderRoundStats(){
   if(valid){wins[r.a>r.b?0:1]++;played.push(r)}
  }
  header.lastChild.textContent='Kemenangan round '+wins[0]+' : '+wins[1];
- if(!played.length){const hint=document.createElement('p');hint.className='round-stats-empty';hint.textContent='Graf prestasi muncul selepas skor round direkodkan oleh Admin.';root.append(hint);return}
- const wrapper=document.createElement('div');wrapper.className='round-momentum';const title=document.createElement('strong');title.textContent='ROUND MOMENTUM';wrapper.append(title);
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 560 140');svg.setAttribute('role','img');svg.setAttribute('aria-label','Graf prestasi skor round');svg.setAttribute('preserveAspectRatio','none');
- const base=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1:30,x2:530,y1:70,y2:70,stroke:'#cbd6e4','stroke-width':1.5,'stroke-dasharray':'5 5'}))base.setAttribute(k,v);svg.append(base);
- const coords=played.map(r=>({x:30+(r.round-1)*500/Math.max(1,count-1),y:70-Math.max(-3,Math.min(3,r.a-r.b))*14,r}));
- if(coords.length>1){const line=document.createElementNS(ns,'polyline');line.setAttribute('points',coords.map(p=>p.x+','+p.y).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#df347b');line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');svg.append(line)}
- for(const p of coords){const dot=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries({cx:p.x,cy:p.y,r:6,fill:p.r.a>p.r.b?'#df347b':'#315b9f',stroke:'#fff','stroke-width':2}))dot.setAttribute(k,v);svg.append(dot);const text=document.createElementNS(ns,'text');text.textContent='R'+p.r.round;for(const [k,v] of Object.entries({x:p.x,y:126,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#63758f'}))text.setAttribute(k,v);svg.append(text)}
- wrapper.append(svg);const caption=document.createElement('p');caption.textContent='Atas: '+(data.players?.[0]||'Player 1')+' · Bawah: '+(data.players?.[1]||'Player 2');wrapper.append(caption);root.append(wrapper);
+
+ const momentum=Array.isArray(selections.momentumRounds)?selections.momentumRounds:[];
+ const wrapper=document.createElement('div');wrapper.className='round-momentum round-momentum-detailed';
+ const title=document.createElement('strong');title.textContent='ROUND MOMENTUM';wrapper.append(title);
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ const left=25,right=975,width=1000,top=22,bottom=182,mid=102;
+ svg.setAttribute('viewBox','0 0 1000 210');svg.setAttribute('role','img');
+ svg.setAttribute('aria-label','Momentum setiap round berdasarkan urutan mata yang direkodkan');
+ const tag=(name,attrs,parent=svg)=>{const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));parent.append(node);return node};
+ tag('line',{x1:left,y1:mid,x2:right,y2:mid,stroke:'#b9c5d6','stroke-width':2,'stroke-dasharray':'6 7'});
+ let recorded=0;
+ for(let i=0;i<count;i++){
+  const x0=left+i*(right-left)/count,x1=left+(i+1)*(right-left)/count;
+  if(i>0)tag('line',{x1:x0,y1:top,x2:x0,y2:bottom,stroke:'#d7dee9','stroke-width':2});
+  const events=Array.isArray(momentum[i])?momentum[i].filter(v=>v===0||v===1).slice(0,30):[];
+  recorded+=events.length;
+  const label=tag('text',{x:(x0+x1)/2,y:203,'text-anchor':'middle','font-size':19,'font-weight':800,fill:'#536582'});label.textContent='R'+(i+1);
+  if(!events.length)continue;
+  // Every dot represents a recorded point winner, not an inferred score.
+  const coords=events.map((v,j)=>({x:x0+16+(j+.5)*(x1-x0-32)/events.length,y:v===0?66:138,side:v}));
+  if(coords.length>1)tag('polyline',{points:coords.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#dc357b','stroke-width':3.6,'stroke-linecap':'round','stroke-linejoin':'round'});
+  for(const p of coords){
+   const dot=tag('circle',{cx:p.x,cy:p.y,r:7.5,fill:p.side===0?'#db347c':'#315e9d',stroke:'#fff','stroke-width':2});
+   const t=tag('title',{},dot);t.textContent=(p.side===0?data.players?.[0]:data.players?.[1])||'Player';
+  }
+ }
+ wrapper.append(svg);
+ const caption=document.createElement('p');
+ caption.textContent=recorded?'Titik merah jambu: '+(data.players?.[0]||'Player 1')+' · Titik biru: '+(data.players?.[1]||'Player 2'):'Urutan mata belum direkodkan. Skor round sahaja tidak menentukan momentum setiap mata.';
+ wrapper.append(caption);
+ if(admin){
+  const editor=document.createElement('div');editor.className='momentum-editor';
+  const help=document.createElement('p');help.textContent='Admin · rekod pemenang setiap mata mengikut urutan untuk membina graf seperti lakaran.';editor.append(help);
+  for(let i=0;i<count;i++){
+   const row=document.createElement('div');row.className='momentum-edit-round';
+   const lbl=document.createElement('strong');lbl.textContent='R'+(i+1);row.append(lbl);
+   for(let side=0;side<2;side++){
+    const btn=document.createElement('button');btn.type='button';btn.className=side===0?'momentum-action pink':'momentum-action blue';
+    btn.textContent='+ '+(data.players?.[side]||'Player '+(side+1));
+    btn.onclick=()=>{if(!Array.isArray(selections.momentumRounds))selections.momentumRounds=[];
+     if(!Array.isArray(selections.momentumRounds[i]))selections.momentumRounds[i]=[];
+     if(selections.momentumRounds[i].length>=30)return;
+     selections.momentumRounds[i].push(side);if(store())renderRoundStats()};
+    row.append(btn);
+   }
+   const undo=document.createElement('button');undo.type='button';undo.textContent='Undo';undo.className='momentum-action';
+   undo.onclick=()=>{if(Array.isArray(selections.momentumRounds?.[i])){selections.momentumRounds[i].pop();if(store())renderRoundStats()}};row.append(undo);
+   editor.append(row);
+  }
+  wrapper.append(editor);
+ }
+ root.append(wrapper);
+
 }
 
 function apply(){if(!data){$('outcome').textContent='Data perlawanan tiada. Buka melalui bracket.';return}
