@@ -129,11 +129,13 @@ function renderRoundStats(){
    const secondsLabel=tag('text',{x:p.x,y:p.side===0?55:176,'text-anchor':'middle','font-size':15,'font-weight':750,fill:p.side===0?'#f887bc':'#9ec4ff'});
    secondsLabel.textContent=p.seconds+'s';
    if(perfect){
-    // Gold PERFECT marker floats above the point and never replaces its score/time.
-    const bx=Math.max(45,Math.min(955,p.x)),by=p.side===0?20:118;
-    tag('rect',{x:bx-41,y:by-13,width:82,height:23,rx:5,fill:'#ffb12b',stroke:'#ffd78c','stroke-width':1});
-    const badge=tag('text',{x:bx,y:by+3,'text-anchor':'middle','font-size':13,'font-weight':900,'letter-spacing':'.5',fill:'#2c1804'});
-    badge.textContent='PERFECT';
+    // Compact PERFECT badge: yellow circle beside the dot, without covering seconds.
+    const bx=Math.min(987,p.x+16),by=p.y-16;
+    const badgeGroup=tag('g',{'aria-label':'PERFECT (dummy)'});
+    const tooltip=tag('title',{},badgeGroup);tooltip.textContent='PERFECT (dummy)';
+    tag('circle',{cx:bx,cy:by,r:10,fill:'#ffc83d',stroke:'#e0a800','stroke-width':1.5},badgeGroup);
+    const badge=tag('text',{x:bx,y:by+4,'text-anchor':'middle','font-size':11,'font-weight':900,fill:'#1f1f1f'},badgeGroup);
+    badge.textContent='P';
    }
   }
   const roundTotal=coords.reduce((sum,p)=>sum+p.seconds,0);
