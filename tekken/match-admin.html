@@ -120,8 +120,10 @@ const required=data.format==='BO5'?3:2;
 if(a==null||b==null){
  let wa=0,wb=0;
  for(const set of roundSets.slice(0,data.format==='BO5'?5:3)){
-  if(set?.a==null||set?.b==null||Number(set.a)===Number(set.b))continue;
-  if(Number(set.a)>Number(set.b))wa++;else wb++;
+  if(set?.a==null||set?.b==null)continue;
+  const sa=Number(set.a),sb=Number(set.b);
+  if(!Number.isInteger(sa)||!Number.isInteger(sb)||Math.max(sa,sb)!==3||Math.min(sa,sb)<0||Math.min(sa,sb)>2)continue;
+  if(sa>sb)wa++;else wb++;
  }
  if(wa>=required||wb>=required){a=wa;b=wb}
 }
