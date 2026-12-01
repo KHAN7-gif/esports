@@ -32,6 +32,125 @@ let head=el('div','bracket-match-head');head.append(el('span','mid',id));if(live
 ['a','b'].forEach(side=>{let name=st[side],row=el('div','bracket-player'+(st.winner===name&&name?' winner':st.loser===name&&name?' lose':''));let identity=el('div','player-identity');if(name)identity.append(playerAvatar(name));else identity.append(el('span','player-avatar avatar-empty','?'));let label=el('span','score-name',name||'TBD');if(admin&&name)editOnDouble(label,()=>inlineName(label,name));identity.append(label);row.append(identity);let value=st.score?.[side];let score=el('button','bracket-final',value===null||value===undefined?'–':String(value));score.disabled=!admin||!st.a||!st.b;score.title=admin?'Klik untuk ubah keputusan akhir':'Keputusan akhir';score.addEventListener('click',()=>openScorePicker(id,side,'final'));row.append(score);m.append(row)});stack.append(m)});
 col.append(stack);root.append(col)})}$('summary').textContent=`${n} players • ${Object.values(state).filter(x=>x.winner).length} completed matches`;renderTabContent(state)}
 
+
+let statsSubtab='Overview';
+function renderStatsSubtabs(panel,state,openMatch){
+ const toolbar=el('div','stats-subtabs');toolbar.setAttribute('role','tablist');toolbar.setAttribute('aria-label','Kategori statistik');
+ const view=el('div','stats-subtab-view');panel.append(toolbar,view);
+ const options=[['Overview','Overview'],['PERFECT','PERFECT'],['Minutes Played','Minutes Played']];
+ const profiles=new Map(names.map(name=>[name,{name,perfect:0,seconds:0,wonSeconds:0,played:0,perfectMatches:new Set(),history:[]}]));
+ const getProfile=(name)=>{if(!profiles.has(name))profiles.set(name,{name,perfect:0,seconds:0,wonSeconds:0,played:0,perfectMatches:new Set(),history:[]});return profiles.get(name)};
+ const makeFallback=(set,round)=>{
+  const score=[Number(set?.a),Number(set?.b)];
+  if(!score.every(v=>Number.isInteger(v)&&v>=0)||Math.max(...score)!==3||Math.min(...score)>2)return [];
+  const winner=score[0]===3?0:1,loser=1-winner,points=[];let a=2,b=score[loser];
+  while(a+b>0){const chooseLoser=b>0&&(a===0||(points.length+round)%2===1);const side=chooseLoser?loser:winner;points.push(side);if(side===winner)a--;else b--}
+  points.push(winner);return points;
+ };
+ const validSaved=(raw,set)=>{
+  if(!Array.isArray(raw))return [];
+  const seq=[];let a=0,b=0;
+  for(const side of raw){if(side!==0&&side!==1||a===3||b===3)break;seq.push(side);if(side===0)a++;else b++}
+  const sa=Number(set.a),sb=Number(set.b);
+  if(Math.max(sa,sb)!==3||Math.min(sa,sb)<0||Math.min(sa,sb)>2||a>sa||b>sb||(Math.max(a,b)===3&&(a!==sa||b!==sb)))return [];
+  return seq;
+ };
+ const duration=(id,round,point,side)=>{
+  let hash=0;const seed=String(id)+'-'+round+'-'+point+'-'+side;
+  for(let j=0;j<seed.length;j++)hash=(Math.imul(hash,31)+seed.charCodeAt(j))|0;
+  return 10+(Math.abs(hash)%51);
+ };
+ const perfectIndex=(id,round,length)=>{
+  if(!length)return -1;
+  let hash=0;const seed=String(id)+'|PERFECT|'+round;
+  for(let k=0;k<seed.length;k++)hash=(Math.imul(hash,33)+seed.charCodeAt(k))|0;
+  return Math.abs(hash)%3===0?Math.abs(hash>>>3)%length:-1;
+ };
+ for(const [id,match] of Object.entries(state)){
+  if(!match?.a||!match?.b)continue;
+  const selection=readMatchSelection(id),sets=Array.isArray(match.score?.sets)?match.score.sets:[];
+  const count=setting(roundKey(id)).need===3?5:3;
+  let matchSeconds=0,matchedPerfect=[0,0],winningSeconds=[0,0],roundCount=0;
+  for(let r=0;r<Math.min(count,sets.length);r++){
+   const set=sets[r];if(set?.a==null||set?.b==null)continue;
+   const saved=validSaved(selection.momentumRounds?.[r],set);
+   const events=saved.length?saved:makeFallback(set,r);
+   if(!events.length)continue;
+   roundCount++;
+   const flags=Array.isArray(selection.momentumPerfect?.[r])?selection.momentumPerfect[r]:null;
+   const fallback=flags?-1:perfectIndex(id,r,events.length);
+   events.forEach((side,p)=>{
+    const provided=selection.momentumSeconds?.[r]?.[p];
+    const seconds=Number.isInteger(provided)&&provided>=1&&provided<=60?provided:duration(id,r,p,side);
+    matchSeconds+=seconds;winningSeconds[side]+=seconds;
+    if(flags?flags[p]===true:p===fallback)matchedPerfect[side]++;
+   });
+  }
+  if(!roundCount)continue;
+  for(let side=0;side<2;side++){
+   const profile=getProfile(side===0?match.a:match.b);
+   profile.perfect+=matchedPerfect[side];profile.seconds+=matchSeconds;profile.wonSeconds+=winningSeconds[side];profile.played++;
+   if(matchedPerfect[side])profile.perfectMatches.add(id);
+   profile.history.push({id,opponent:side===0?match.b:match.a,perfect:matchedPerfect[side],seconds:matchSeconds});
+  }
+ }
+ const clock=secs=>{const hours=Math.floor(secs/3600),mins=Math.floor(secs%3600/60),seconds=secs%60;return hours?hours+':'+String(mins).padStart(2,'0')+':'+String(seconds).padStart(2,'0'):mins+':'+String(seconds).padStart(2,'0')};
+ function draw(){
+  toolbar.replaceChildren();view.replaceChildren();
+  for(const [id,title] of options){const button=el('button','stats-subtab'+(statsSubtab===id?' active':''),title);button.type='button';button.setAttribute('role','tab');button.setAttribute('aria-selected',String(statsSubtab===id));button.onclick=()=>{statsSubtab=id;draw()};toolbar.append(button)}
+  if(statsSubtab==='Overview'){
+   view.append(el('p','panel-hint','Statistik berdasarkan keputusan perlawanan yang telah lengkap.'));
+   const rows=[...profiles.values()].map(p=>{
+    let wins=0,losses=0,setsW=0,setsL=0;
+    for(const m of Object.values(state)){if(!m?.winner||m.a!==p.name&&m.b!==p.name)continue;
+     if(m.winner===p.name)wins++;else losses++;
+     const isA=m.a===p.name;setsW+=Number(isA?m.score?.a:m.score?.b)||0;setsL+=Number(isA?m.score?.b:m.score?.a)||0}
+    return {...p,wins,losses,setsW,setsL};
+   }).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.name.localeCompare(b.name));
+   const holder=el('div','standings-scroll'),table=el('table','dash-table'),head=el('tr');
+   ['Player','Matches','Wins','Losses','Sets W','Sets L'].forEach(x=>head.append(el('th','',x)));table.append(head);
+   rows.forEach(p=>{const tr=el('tr');[p.name,p.wins+p.losses,p.wins,p.losses,p.setsW,p.setsL].forEach(x=>tr.append(el('td','',String(x))));table.append(tr)});holder.append(table);view.append(holder);
+   return;
+  }
+  const isPerfect=statsSubtab==='PERFECT',rank=[...profiles.values()].sort((a,b)=>isPerfect?(b.perfect-a.perfect||b.perfectMatches.size-a.perfectMatches.size||a.name.localeCompare(b.name)):(b.seconds-a.seconds||b.played-a.played||a.name.localeCompare(b.name)));
+  const leading=isPerfect?rank[0]?.perfect||0:rank[0]?.seconds||0;
+  const hint=isPerfect?'Bilangan PERFECT daripada titik momentum yang ditandakan P (data dummy).':'Anggaran Minutes Played: jumlah tempoh perlawanan yang disertai kedua-dua pemain. Masa mata ialah data dummy, bukan tempoh rasmi.';
+  view.append(el('p','panel-hint',hint));
+  const search=el('input','stats-leader-search');search.placeholder='Cari pemain...';search.type='search';search.setAttribute('aria-label','Cari pemain dalam ranking');view.append(search);
+  const list=el('div','stats-leader-list');view.append(list);
+  function renderList(){
+   list.replaceChildren();const query=search.value.trim().toLowerCase();
+   const visible=rank.filter(p=>p.name.toLowerCase().includes(query));
+   if(!visible.length){list.append(el('p','empty-state','Tiada pemain ditemui.'));return}
+   for(const p of visible){
+    const num=rank.indexOf(p)+1,primary=isPerfect?String(p.perfect):clock(p.seconds),ratio=(isPerfect?p.perfect:p.seconds)/Math.max(leading,1)*100;
+    const row=el('div','stats-leader-row');
+    const rankCell=el('strong','stats-leader-rank',String(num).padStart(2,'0'));row.append(rankCell);
+    const avatar=playerPhotos[p.name];
+    if(avatar){const img=el('img','stats-leader-photo');img.src=avatar;img.alt=p.name;img.loading='lazy';row.append(img)}
+    else row.append(el('span','stats-leader-photo stats-leader-fallback',(p.name||'?').slice(0,1).toUpperCase()));
+    const body=el('div','stats-leader-body');
+    body.append(el('strong','',p.name));
+    body.append(el('small','',isPerfect?p.perfectMatches.size+' match dengan PERFECT':p.played+' match · Mata dimenangi '+clock(p.wonSeconds)));
+    const bar=el('div','stats-leader-bar');const fill=el('span','');fill.style.width=ratio+'%';bar.append(fill);body.append(bar);row.append(body);
+    const value=el('strong','stats-leader-value',primary);row.append(value);
+    const expand=el('button','stats-leader-expand','Lihat');expand.type='button';expand.setAttribute('aria-label','Lihat rekod '+p.name);
+    row.append(expand);
+    const detail=el('div','stats-leader-history');detail.hidden=true;
+    expand.onclick=()=>{detail.hidden=!detail.hidden;expand.textContent=detail.hidden?'Lihat':'Tutup'};
+    const history=p.history.filter(h=>!isPerfect||h.perfect>0).sort((a,b)=>isPerfect?b.perfect-a.perfect:b.seconds-a.seconds);
+    history.forEach(h=>{const item=el('button','stats-leader-match');item.type='button';
+     item.append(el('span','',h.id+' · vs '+h.opponent));item.append(el('strong','',isPerfect?h.perfect+' PERFECT':clock(h.seconds)));
+     item.onclick=()=>openMatch(h.id);detail.append(item)});
+    if(!history.length)detail.append(el('p','empty-state','Tiada rekod.'));
+    const group=el('div','stats-leader-group');group.append(row,detail);list.append(group);
+   }
+  }
+  search.oninput=renderList;renderList();
+ }
+ draw();
+}
+
 function renderTabContent(state){
  const tabNames=['Overview','Brackets','Standings','Matches','Stats','Player','Character','Stage'];
  const nav=$('tabs');nav.replaceChildren();
@@ -47,6 +166,7 @@ function renderTabContent(state){
  const metrics={Overview:[['Players',n],['Completed',completed.length],['Pending',all.length-completed.length]],Stats:[['Completed',completed.length],['Active matchups',ongoing.length],['Participants',n]]};
  if(metrics[activeTab]){metrics[activeTab].forEach(v=>summary.append(card(...v)));panel.append(summary)}
  const more=(id)=>{let match=state[id],cfg=setting(roundKey(id));let payload={id,players:[match.a||'TBD',match.b||'TBD'],score:match.score||null,format:cfg.need===2?'BO3':'BO5',datetime:cfg.datetime||'',live:!!liveMatches[id],photos:playerPhotos,selection:JSON.parse(localStorage.getItem('tekken-selection-'+id)||'{}')};window.open('match-v3.html#'+encodeURIComponent(JSON.stringify(payload)),'_blank','noopener')};
+ if(activeTab==='Stats'){renderStatsSubtabs(panel,state,more);return;}
  if(activeTab==='Character'||activeTab==='Map'){
     renderSelectionStats(panel,state,activeTab);return;
  }
