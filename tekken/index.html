@@ -426,6 +426,14 @@ function generateDummyTournament(){
       }
       points.push(winner);return points;
     });
+    // Fixed demo durations per rally, 10–60 seconds, attributed to each point winner.
+    selection.momentumSeconds=selection.momentumRounds.map((events,roundIndex)=>
+      events.map((side,pointIndex)=>{
+        const seed=String(id)+'-'+roundIndex+'-'+pointIndex+'-'+side;
+        let hash=0;for(let j=0;j<seed.length;j++)hash=(Math.imul(hash,31)+seed.charCodeAt(j))|0;
+        return 10+(Math.abs(hash)%51);
+      })
+    );
     try{localStorage.setItem('tekken-selection-'+id,JSON.stringify(selection));dummyKeys.push(id)}catch(e){}
   }
   dummyActive=true;$('clearDummy').hidden=false;activeTab='Overview';render();
