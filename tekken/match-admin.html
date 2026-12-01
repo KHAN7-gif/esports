@@ -18,7 +18,7 @@ body.admin .selection-actions{display:flex!important}
 .fighter-stage-layout .stage-slot .selection-actions{justify-content:center;width:100%}
 @media(max-width:760px){.fighter-stage-layout .selection-slot .selection-actions{grid-column:1!important;grid-row:4!important;justify-self:center!important}}
 @media(max-width:400px){.selection-actions{gap:3px}.fighter-stage-layout .selection-slot .selection-actions .admin-edit{padding:5px 6px!important;min-width:30px!important}}
-</style><style>.momentum-finish-btn{background:#eab308!important;color:#242008!important;border:1px solid #ca8a04!important}.momentum-finish-btn:hover{background:#facc15!important}@media(max-width:600px){.momentum-finish-btn{flex-basis:100%!important}}</style></head><body class="admin-match-page"><div class="top"><strong>TEKKEN 8 / ADMIN MATCH DETAIL</strong><a href="admin.html">Admin Bracket</a></div><main class="modal">
+</style><style>.momentum-finish-btn{background:#eab308!important;color:#242008!important;border:1px solid #ca8a04!important}.momentum-finish-btn:hover{background:#facc15!important}@media(max-width:600px){.momentum-finish-btn{flex-basis:100%!important}}</style><style>.fighter-profile-extra{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#536783}.fighter-meta-flag{width:34px;height:24px;object-fit:contain}.fighter-meta-team-logo{width:32px;height:32px;object-fit:contain}</style></head><body class="admin-match-page"><div class="top"><strong>TEKKEN 8 / ADMIN MATCH DETAIL</strong><a href="admin.html">Admin Bracket</a></div><main class="modal">
 <div class="modal-head"><div><div class="eyebrow">TEKKEN 8 TOURNAMENT</div><h1>Match details</h1></div><button class="icon-button" onclick="location.href='admin.html'" title="Kembali">×</button></div>
 <section class="match-card"><div class="overline" id="matchID">MATCH RESULT</div><div class="main-score" id="bigScore">– : –</div><div class="status" id="status">PREVIEW</div>
 <div class="versus"><div class="fighter"><img id="photo0" class="portrait" alt="Player 1"><div class="side">PLAYER 1</div><h2 id="name0">TBD</h2></div><div class="fighter"><img id="photo1" class="portrait" alt="Player 2"><div class="side">PLAYER 2</div><h2 id="name1">TBD</h2></div></div>
@@ -100,7 +100,7 @@ function renderRoundStats(){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  const left=25,right=975,width=1000,top=22,bottom=182,mid=102;
  svg.setAttribute('viewBox','0 0 1000 245');svg.setAttribute('role','img');
- svg.setAttribute('aria-label','Graf momentum bagi '+(data.players?.[0]||'Player 1')+' dan '+(data.players?.[1]||'Player 2'));
+ svg.setAttribute('aria-label','Graf momentum bagi '+(detailPlayerName(0))+' dan '+(detailPlayerName(1)));
  const tag=(name,attrs,parent=svg)=>{const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));parent.append(node);return node};
  tag('line',{x1:left,y1:mid,x2:right,y2:mid,stroke:'#454545','stroke-width':2,'stroke-dasharray':'7 9'});
  let recorded=0;
@@ -165,7 +165,7 @@ function renderRoundStats(){
  [['momentum-player-top',0],['momentum-player-bottom',1]].forEach(([className,index])=>{
   const item=document.createElement('div');item.className='momentum-player-label '+className;
   const dot=document.createElement('span');dot.className='momentum-player-dot';dot.setAttribute('aria-hidden','true');
-  const label=document.createElement('span');label.className='momentum-player-name';label.textContent=data.players?.[index]||'Player '+(index+1);
+  const label=document.createElement('span');label.className='momentum-player-name';label.textContent=detailPlayerName(index);
   label.title=label.textContent;item.append(dot,label);
   const playerTime=document.createElement('small');playerTime.className='momentum-player-time';
   playerTime.textContent=clock(totals[index])+' · '+(index===0?'Magenta':'Biru');item.append(playerTime);names.append(item);
@@ -222,7 +222,7 @@ function renderRoundStats(){
    timeLabel.append(inputTime);row.append(timeLabel);
    for(let side=0;side<2;side++){
     const btn=document.createElement('button');btn.type='button';btn.className=side===0?'momentum-action pink':'momentum-action blue';
-    btn.textContent='+ '+(data.players?.[side]||'Player '+(side+1));
+    btn.textContent='+ '+(detailPlayerName(side));
     btn.onclick=()=>{
      const seconds=Number(inputTime.value);
      if(!Number.isInteger(seconds)||seconds<1||seconds>60){
@@ -329,9 +329,29 @@ function renderRoundStats(){
 }
 
 function displayMatchPlayer(i){const name=data?.players?.[i];return data?.profiles?.[name]?.ign||name||'TBD'}
+function detailPlayerName(i){const name=data?.players?.[i];return data?.profiles?.[name]?.ign?.trim()||name||'TBD'}
+function detailPlayerImage(i){
+ const name=data?.players?.[i],profile=data?.profiles?.[name]||{};
+ const url=profile.image||data?.photos?.[name]||'';
+ const match=String(url).match(/drive\.google\.com\/file\/d\/([\w-]+)/)||String(url).match(/[?&]id=([\w-]+)/);
+ return match?'https://drive.google.com/thumbnail?id='+encodeURIComponent(match[1])+'&sz=w600':url;
+}
+function refreshDetailProfile(){
+ if(!data)return;
+ try{const saved=JSON.parse(localStorage.getItem('tekken-tournament-state-v1')||'null');
+ if(saved?.playerProfiles)data.profiles=saved.playerProfiles;
+ if(saved?.playerPhotos)data.photos=saved.playerPhotos;
+ }catch(e){}
+}
 function apply(){if(data){try{const s=JSON.parse(localStorage.getItem('tekken-tournament-state-v1')||'null');if(s?.playerProfiles)data.profiles=s.playerProfiles;if(s?.playerPhotos)data.photos=s.playerPhotos}catch(e){}}if(!data){$('outcome').textContent='Data perlawanan tiada. Buka melalui bracket.';return}
 $('matchID').textContent=data.id;$('format').textContent=data.format||'BO3';$('name0').textContent=displayMatchPlayer(0);$('name1').textContent=displayMatchPlayer(1);$('rosterName0').textContent=displayMatchPlayer(0);$('rosterName1').textContent=displayMatchPlayer(1);
-[0,1].forEach(i=>{let image=$('photo'+i);let safe='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatar);image.src=data.photos?.[data.players?.[i]]||safe;image.onerror=()=>{image.onerror=null;image.src=safe};for(let j=1;j<=5;j++){let slot='char'+i+'_'+j;$(slot).textContent=selections[slot]||'Not selected';imgSet(slot+'Image',selections[slot+'Image']||characterCatalog[selections[slot]]?.image||'')}});
+[0,1].forEach(i=>{let image=$('photo'+i);let safe='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatar);image.src=detailPlayerImage(i)||safe;image.onerror=()=>{image.onerror=null;image.src=safe};const fighter=image.closest('.fighter');
+  if(fighter){let info=fighter.querySelector('.fighter-profile-extra');if(!info){info=document.createElement('div');info.className='fighter-profile-extra';fighter.append(info)}
+   info.replaceChildren();const profile=data.profiles?.[data.players?.[i]]||{};
+   if(profile.flagSvg){const flag=document.createElement('img');flag.src=profile.flagSvg;flag.alt=profile.flagName||'Bendera';flag.className='fighter-meta-flag';info.append(flag)}
+   if(profile.teamLogo){const logo=document.createElement('img');const u=profile.teamLogo;const m=String(u).match(/drive\.google\.com\/file\/d\/([\w-]+)/);logo.src=m?'https://drive.google.com/thumbnail?id='+encodeURIComponent(m[1])+'&sz=w300':u;logo.alt=profile.teamName||'Team';logo.className='fighter-meta-team-logo';info.append(logo)}
+   if(profile.teamName){const label=document.createElement('span');label.textContent=profile.teamName;info.append(label)}
+  }for(let j=1;j<=5;j++){let slot='char'+i+'_'+j;$(slot).textContent=selections[slot]||'Not selected';imgSet(slot+'Image',selections[slot+'Image']||characterCatalog[selections[slot]]?.image||'')}});
 for(let j=1;j<=5;j++){let slot='stage'+j;$(slot).textContent=selections[slot]||'Not selected';$(slot+'Placeholder').textContent=selections[slot]||'TEKKEN 8 STAGE';const stageImage=selections[slot+'Image']||stageCatalog[selections[slot]]?.image||'';imgSet(slot+'Image',stageImage);$(slot+'Placeholder').hidden=!!stageImage}
 let a=data.score?.a,b=data.score?.b;
 const roundSets=Array.isArray(data.score?.sets)?data.score.sets:[];
@@ -355,7 +375,7 @@ for(let side=0;side<2;side++){
   cell(value,'num '+(side===0?'score-row-one':'score-row-two'));
  }
  cell((side?b:a)??'–','num '+(side===0?'score-row-one':'score-row-two')+' score-final')
-} $('outcome').textContent=finished?'Pemenang: '+data.players[a>b?0:1]:'Belum ada keputusan akhir.';renderRoundStats()}
+} $('outcome').textContent=finished?'Pemenang: '+detailPlayerName(a>b?0:1):'Belum ada keputusan akhir.';renderRoundStats()}
 
 // Round Momentum is the one source of truth for match scoring in Admin.
 function momentumScoreSummary(){
@@ -491,5 +511,5 @@ document.querySelectorAll('[data-edit]').forEach(el=>{
 });
 document.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.edit)));
 $('adminToggle').addEventListener('click',()=>{if(admin){admin=false;document.body.classList.remove('admin');$('adminToggle').textContent='Admin Login';renderRoundStats();return}let pass=prompt('Masukkan kata laluan Admin (demo)');if(pass==='Admin@777'){admin=true;document.body.classList.add('admin');$('adminToggle').textContent='Log out';renderRoundStats();renderMatchScoreEditor()}else if(pass!==null)alert('Kata laluan salah')});
-window.addEventListener('focus',apply);apply();Promise.all([fetch('Character/catalog.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('Map/catalog.json?v=20261130-23').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,m])=>{characterCatalog=c;stageCatalog=m;apply()});
+window.addEventListener('focus',apply);window.addEventListener('focus',apply);apply();Promise.all([fetch('Character/catalog.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('Map/catalog.json?v=20261130-23').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,m])=>{characterCatalog=c;stageCatalog=m;apply()});
 </script></body></html>
