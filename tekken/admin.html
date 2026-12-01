@@ -21,7 +21,7 @@
 .player-editor-field input{width:100%;color:#17243b;background:#f7f9fc;border:1px solid #cbd5e1;border-radius:7px;padding:10px}
 .player-editor-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .player-editor-actions button{padding:10px 14px;border-radius:7px;cursor:pointer}
-</style></head><body class="admin-portal"><header><div><h1>TEKKEN 8 <span style="color:#ef4d78">/</span> BRACKET</h1><small>Double Elimination Tournament</small></div><div style="display:flex;align-items:center;gap:8px"><a class="portal-link" href="./">Paparan Awam</a><span class="pill" id="mode">ADMIN · LOCKED</span><button id="auth">Admin Login</button></div></header><section class="controls admin-only"><label>Players <select id="count"><option>8</option><option selected>16</option><option>32</option></select></label><label>Default Format <select id="format"><option value="2">BO3</option><option value="3">BO5</option></select></label><button id="reset">Reset scores</button><button id="demo">Demo results</button><button id="dummyTournament" class="dummy-tournament-btn" type="button">Dummy Tournament</button><button id="clearDummy" type="button" hidden>Reset Dummy</button><span id="summary" class="muted"></span></section><details class="names"><summary>Edit nama peserta (satu nama setiap baris)</summary><textarea id="names"></textarea><p><button id="apply">Apply players</button></p></details><p class="notice admin-only">Admin: double-click tajuk setiap round untuk edit BO3 / BO5 serta tarikh dan masa. Klik skor akhir untuk pilih 0–3, atau skor R1/R2/R3 (dan R4/R5 bagi BO5) untuk pilih 0–3 bagi setiap pemain. Jumlah kemenangan round dikira automatik; pemenang mara selepas mencapai BO3 (2) atau BO5 (3). Skor yang berubah akan mengosongkan keputusan hiliran yang tidak lagi sepadan. Jika juara Losers menang Grand Final pertama, Grand Final Reset diaktifkan.</p><dialog id="loginDialog"><h2 style="margin:0">Admin Login</h2><p class="muted">Mod demo setempat: ini bukan sistem log masuk selamat untuk laman awam.</p><input id="pass" type="password" placeholder="Demo password"><div class="auth-actions"><button id="cancelLogin">Batal</button><button id="confirmLogin">Masuk Admin</button></div><p id="loginError" style="color:#ff8b9a"></p></dialog><nav class="tabs" id="tabs" aria-label="Tournament sections"></nav><section id="tab-content"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · ADMIN PORTAL · White Edition · Browser-local demo</footer><script>window.TEKKEN_ADMIN_PAGE=true;</script><script>
+</style><style>.player-editor .player-flag-select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:#f7f9fc;color:#17243b}.player-flag-preview{width:90px;height:56px;object-fit:contain;border:1px solid #e2e8f0;border-radius:5px;margin:8px 0}.player-flag-preview[hidden]{display:none}</style></head><body class="admin-portal"><header><div><h1>TEKKEN 8 <span style="color:#ef4d78">/</span> BRACKET</h1><small>Double Elimination Tournament</small></div><div style="display:flex;align-items:center;gap:8px"><a class="portal-link" href="./">Paparan Awam</a><span class="pill" id="mode">ADMIN · LOCKED</span><button id="auth">Admin Login</button></div></header><section class="controls admin-only"><label>Players <select id="count"><option>8</option><option selected>16</option><option>32</option></select></label><label>Default Format <select id="format"><option value="2">BO3</option><option value="3">BO5</option></select></label><button id="reset">Reset scores</button><button id="demo">Demo results</button><button id="dummyTournament" class="dummy-tournament-btn" type="button">Dummy Tournament</button><button id="clearDummy" type="button" hidden>Reset Dummy</button><span id="summary" class="muted"></span></section><details class="names"><summary>Edit nama peserta (satu nama setiap baris)</summary><textarea id="names"></textarea><p><button id="apply">Apply players</button></p></details><p class="notice admin-only">Admin: double-click tajuk setiap round untuk edit BO3 / BO5 serta tarikh dan masa. Klik skor akhir untuk pilih 0–3, atau skor R1/R2/R3 (dan R4/R5 bagi BO5) untuk pilih 0–3 bagi setiap pemain. Jumlah kemenangan round dikira automatik; pemenang mara selepas mencapai BO3 (2) atau BO5 (3). Skor yang berubah akan mengosongkan keputusan hiliran yang tidak lagi sepadan. Jika juara Losers menang Grand Final pertama, Grand Final Reset diaktifkan.</p><dialog id="loginDialog"><h2 style="margin:0">Admin Login</h2><p class="muted">Mod demo setempat: ini bukan sistem log masuk selamat untuk laman awam.</p><input id="pass" type="password" placeholder="Demo password"><div class="auth-actions"><button id="cancelLogin">Batal</button><button id="confirmLogin">Masuk Admin</button></div><p id="loginError" style="color:#ff8b9a"></p></dialog><nav class="tabs" id="tabs" aria-label="Tournament sections"></nav><section id="tab-content"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · ADMIN PORTAL · White Edition · Browser-local demo</footer><script>window.TEKKEN_ADMIN_PAGE=true;</script><script>
 let dummyActive=false,dummyKeys=[];let activeTab='Brackets';let n=16,need=2,matches={},rounds={},scores={},names=[],roundSettings={},admin=false;let liveMatches={},collapsedMatches={},playerPhotos={},playerProfiles={},expandedMatches={};const DEMO_PASSWORD='Admin@777';const $=id=>document.getElementById(id);
 function init(){n=+$('count').value;need=+$('format').value;names=Array.from({length:n},(_,i)=>names[i]||`Player ${i+1}`);$('names').value=names.join('\n');scores={};roundSettings={};build();render()}
 function make(id,sourceA,sourceB){matches[id]={id,sourceA,sourceB};return id}
@@ -250,10 +250,38 @@ function editPlayerProfile(name,onSaved){
  };
  field('IGN NAME','ign',previous.ign||name);
  field('IMAGE PLAYER · Google Drive Link','image',previous.image||playerPhotos[name]||'','url');
- field('BENDERA NEGERI / NEGARA · Nama','flagName',previous.flagName||'');
- field('BENDERA SVG · URL (pilihan)','flagSvg',previous.flagSvg?.startsWith('data:')?'':previous.flagSvg||'','url');
- const svgLabel=el('label','player-editor-field');svgLabel.append(el('span','','ATAU UPLOAD BENDERA SVG'));
- const svgFile=el('input');svgFile.type='file';svgFile.accept='.svg,image/svg+xml';svgLabel.append(svgFile);form.append(svgLabel);
+ const countryFlags=[["Malaysia","my"],["Indonesia","id"],["Brunei","bn"],["Filipina","ph"]];
+ const stateFlags=[["Johor","https://upload.wikimedia.org/wikipedia/commons/5/5a/Flag_of_Johor.svg"],["Kedah","https://upload.wikimedia.org/wikipedia/commons/c/cc/Flag_of_Kedah.svg"],["Kelantan","https://upload.wikimedia.org/wikipedia/commons/6/61/Flag_of_Kelantan.svg"],["Melaka","https://upload.wikimedia.org/wikipedia/commons/0/09/Flag_of_Malacca.svg"],["Negeri Sembilan","https://upload.wikimedia.org/wikipedia/commons/d/db/Flag_of_Negeri_Sembilan.svg"],["Pahang","https://upload.wikimedia.org/wikipedia/commons/a/aa/Flag_of_Pahang.svg"],["Perak","https://upload.wikimedia.org/wikipedia/commons/8/87/Flag_of_Perak.svg"],["Perlis","https://upload.wikimedia.org/wikipedia/commons/a/aa/Flag_of_Perlis.svg"],["Pulau Pinang","https://upload.wikimedia.org/wikipedia/commons/d/d4/Flag_of_Penang_%28Malaysia%29.svg"],["Sabah","https://upload.wikimedia.org/wikipedia/commons/b/b5/Flag_of_Sabah.svg"],["Sarawak","https://upload.wikimedia.org/wikipedia/commons/7/7e/Flag_of_Sarawak.svg"],["Selangor","https://upload.wikimedia.org/wikipedia/commons/0/0c/Flag_of_Selangor.svg"],["Terengganu","https://upload.wikimedia.org/wikipedia/commons/6/6b/Flag_of_Terengganu.svg"],["WP Kuala Lumpur","https://upload.wikimedia.org/wikipedia/commons/6/64/Flag_of_Kuala_Lumpur%2C_Malaysia.svg"],["WP Labuan","https://commons.wikimedia.org/wiki/Special:FilePath/Flag_of_Labuan.svg"],["WP Putrajaya","https://upload.wikimedia.org/wikipedia/commons/9/9f/Flag_of_Putrajaya.svg"]];
+ const picker=(label,options,value)=>{
+  const wrap=el('label','player-editor-field');wrap.append(el('span','',label));
+  const select=el('select','player-flag-select');
+  const empty=el('option','','-- PILIH --');empty.value='';select.append(empty);
+  options.forEach(([name])=>{const option=el('option','',name);option.value=name;select.append(option)});
+  select.value=value||'';wrap.append(select);form.append(wrap);return select;
+ };
+ const country=picker('BENDERA NEGARA',countryFlags,previous.country||'');
+ const state=picker('BENDERA NEGERI / WILAYAH PERSEKUTUAN',stateFlags,previous.state||'');
+ const preview=el('img','player-flag-preview');preview.alt='Pratonton bendera';
+ form.append(preview);
+ const flagFor=()=>{
+  const matched=stateFlags.find(v=>v[0]===state.value);
+  const nation=countryFlags.find(v=>v[0]===country.value);
+  const url=matched?matched[1]:nation?'https://flagcdn.com/'+nation[1]+'.svg':'';
+  preview.hidden=!url;
+  if(url)preview.src=url;
+  return url;
+ };
+ country.onchange=()=>{
+  if(country.value!=='Malaysia')state.value='';
+  state.disabled=country.value!=='Malaysia';
+  flagFor();
+ };
+ state.onchange=()=>{if(state.value)country.value='Malaysia';state.disabled=false;flagFor()};
+ if(previous.flagName&&!country.value&&!state.value){
+  if(stateFlags.some(v=>v[0]===previous.flagName))state.value=previous.flagName;
+  else if(countryFlags.some(v=>v[0]===previous.flagName))country.value=previous.flagName;
+ }
+ state.disabled=country.value!=='Malaysia';flagFor();
  field('LOGO TEAM · Google Drive Link','teamLogo',previous.teamLogo||'','url');
  field('NAMA TEAM','teamName',previous.teamName||'');
  const buttons=el('div','player-editor-actions');
@@ -263,13 +291,9 @@ function editPlayerProfile(name,onSaved){
   e.preventDefault();
   const next={...previous};
   for(const k of Object.keys(fields))next[k]=fields[k].value.trim();
-  if(svgFile.files?.length){
-   const file=svgFile.files[0];
-   if(file.size>150000||!(/\.svg$/i.test(file.name)||file.type==='image/svg+xml')){alert('Gunakan fail SVG maksimum 150KB.');return}
-   const source=await file.text();
-   if(!/<svg[\s>]/i.test(source)||/<script|onload\s*=|onerror\s*=|<foreignObject/i.test(source)){alert('Fail SVG tidak sah.');return}
-   next.flagSvg='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source);
-  }
+  next.country=country.value;next.state=state.value;
+  next.flagName=state.value||country.value;
+  next.flagSvg=flagFor();
   playerProfiles[name]=next;
   if(next.image)playerPhotos[name]=resolvePlayerImage(next.image);
   else delete playerPhotos[name];
