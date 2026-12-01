@@ -18,7 +18,7 @@ body.admin .selection-actions{display:flex!important}
 .fighter-stage-layout .stage-slot .selection-actions{justify-content:center;width:100%}
 @media(max-width:760px){.fighter-stage-layout .selection-slot .selection-actions{grid-column:1!important;grid-row:4!important;justify-self:center!important}}
 @media(max-width:400px){.selection-actions{gap:3px}.fighter-stage-layout .selection-slot .selection-actions .admin-edit{padding:5px 6px!important;min-width:30px!important}}
-</style></head><body class="admin-match-page"><div class="top"><strong>TEKKEN 8 / ADMIN MATCH DETAIL</strong><a href="admin.html">Admin Bracket</a></div><main class="modal">
+</style><style>.momentum-finish-btn{background:#eab308!important;color:#242008!important;border:1px solid #ca8a04!important}.momentum-finish-btn:hover{background:#facc15!important}@media(max-width:600px){.momentum-finish-btn{flex-basis:100%!important}}</style></head><body class="admin-match-page"><div class="top"><strong>TEKKEN 8 / ADMIN MATCH DETAIL</strong><a href="admin.html">Admin Bracket</a></div><main class="modal">
 <div class="modal-head"><div><div class="eyebrow">TEKKEN 8 TOURNAMENT</div><h1>Match details</h1></div><button class="icon-button" onclick="location.href='admin.html'" title="Kembali">×</button></div>
 <section class="match-card"><div class="overline" id="matchID">MATCH RESULT</div><div class="main-score" id="bigScore">– : –</div><div class="status" id="status">PREVIEW</div>
 <div class="versus"><div class="fighter"><img id="photo0" class="portrait" alt="Player 1"><div class="side">PLAYER 1</div><h2 id="name0">TBD</h2></div><div class="fighter"><img id="photo1" class="portrait" alt="Player 2"><div class="side">PLAYER 2</div><h2 id="name1">TBD</h2></div></div>
@@ -321,7 +321,7 @@ function renderRoundStats(){
   const actions=document.createElement('div');actions.className='momentum-save-reset';
   const save=document.createElement('button');save.textContent='SAVE';save.className='momentum-save-btn';save.onclick=()=>{if(saveMomentumMatch())alert('Keputusan berjaya disimpan.')};
   const reset=document.createElement('button');reset.textContent='RESET';reset.className='momentum-reset-btn';reset.onclick=resetMomentumMatch;
-  actions.append(save,reset);editor.append(actions);
+  const finish=document.createElement('button');finish.type='button';finish.textContent='FINISH GAME';finish.className='momentum-finish-btn';finish.onclick=finishMomentumMatch;actions.append(save,reset,finish);editor.append(actions);
   wrapper.append(editor);
  }
  root.append(wrapper);
@@ -422,6 +422,22 @@ function saveMomentumMatch(){
   if(!store())return false;
  }catch(error){alert('Gagal menyimpan keputusan dalam pelayar.');return false}
  data.score={...next};apply();return true;
+}
+function finishMomentumMatch(){
+ if(!admin||!data)return;
+ if(!saveMomentumMatch())return;
+ const score=momentumScoreSummary();
+ if(!score.finished){alert('Lengkapkan semua keputusan yang diperlukan sebelum FINISH GAME.');return}
+ const keyState='tekken-tournament-state-v1';
+ let state;
+ try{state=JSON.parse(localStorage.getItem(keyState)||'null')}catch(e){}
+ if(!state?.scores){alert('Data kejohanan tidak ditemui.');return}
+ if(!store())return;
+ state.liveMatches=state.liveMatches||{};
+ delete state.liveMatches[data.id];
+ state.updatedAt=new Date().toISOString();
+ try{localStorage.setItem(keyState,JSON.stringify(state))}catch(e){alert('Gagal menyimpan status perlawanan.');return}
+ data.live=false;apply();alert('FINISH GAME berjaya. Semua rekod perlawanan disimpan.');
 }
 function resetMomentumMatch(){
  if(!data||!confirm('Reset semua mata, masa, PERFECT dan keputusan bagi perlawanan '+data.id+'? Tindakan ini tidak boleh dibatalkan.'))return;
