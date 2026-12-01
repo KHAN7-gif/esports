@@ -20,7 +20,6 @@
 </div></section>
 <div class="date" id="date">Date TBA</div></section>
 <section class="round-section"><h3>ROUND BY ROUND · <span id="format">BO3</span></h3><p class="round-scroll-hint"><span aria-hidden="true">↔</span> Leret kiri atau kanan untuk melihat semua round, masa dan skor.</p><div class="round-scroll" tabindex="0" role="region" aria-label="Graf Round Momentum dan jadual skor, tatal mendatar"><div class="round-scroll-content"><div id="roundStats" class="round-stats"></div><div class="table-wrap"><div id="roundGrid" class="round-grid"></div></div></div></div><p id="outcome" class="result-note">Belum ada keputusan akhir.</p></section>
-<section id="matchScoreEditor" class="match-score-editor" hidden aria-label="Edit keputusan perlawanan"></section>
 <div class="actions"><button id="adminToggle">Admin Login</button><button class="primary" onclick="location.href='admin.html'">Tutup</button></div><p class="edit-hint">Pilihan Character dan Stage disimpan dalam pelayar ini. Untuk berkongsi perubahan antara peranti, sistem backend diperlukan.</p>
 </main>
 <script>
@@ -277,81 +276,73 @@ for(let side=0;side<2;side++){
  cell((side?b:a)??'–','num '+(side===0?'score-row-one':'score-row-two')+' score-final')
 } $('outcome').textContent=finished?'Pemenang: '+data.players[a>b?0:1]:'Belum ada keputusan akhir.';renderRoundStats()}
 
-// Admin match-score editor. Saves back into the same browser-local tournament
-// snapshot used by the main Admin bracket, without changing other matches.
-function renderMatchScoreEditor(){
- const panel=$('matchScoreEditor');if(!panel)return;panel.replaceChildren();panel.hidden=!admin||!data;if(panel.hidden)return;
- const stateKey='tekken-tournament-state-v1';let tournament;
- try{tournament=JSON.parse(localStorage.getItem(stateKey)||'null')}catch(e){}
- const heading=document.createElement('div');heading.className='match-editor-heading';
- const h=document.createElement('h3');h.textContent='EDIT KEPUTUSAN PERLAWANAN';heading.append(h);
- const hint=document.createElement('p');hint.textContent='Setiap round dimenangi oleh pemain pertama yang mendapat 3 mata. BO3: 2 kemenangan; BO5: 3 kemenangan.';heading.append(hint);panel.append(heading);
- const required=data.format==='BO5'?3:2,roundCount=required*2-1;
- const rows=document.createElement('div');rows.className='match-editor-rounds';panel.append(rows);
- const fields=[];
- for(let i=0;i<roundCount;i++){
-  const row=document.createElement('div');row.className='match-editor-round';
-  const roundTitle=document.createElement('strong');roundTitle.textContent='R'+(i+1);row.append(roundTitle);
-  const pair=[];
-  for(let side=0;side<2;side++){
-   const label=document.createElement('label');label.className='match-editor-player';
-   const name=document.createElement('span');name.textContent=data.players?.[side]||'Player '+(side+1);label.append(name);
-   const select=document.createElement('select');select.setAttribute('aria-label','Skor R'+(i+1)+' '+name.textContent);
-   [['','–'],['0','0'],['1','1'],['2','2'],['3','3']].forEach(([v,t])=>{const opt=document.createElement('option');opt.value=v;opt.textContent=t;select.append(opt)});
-   const value=data.score?.sets?.[i]?.[side===0?'a':'b'];
-   select.value=value==null?'':String(value);label.append(select);row.append(label);pair.push(select)
-  }
-  rows.append(row);fields.push(pair);
+// Round Momentum is the one source of truth for match scoring in Admin.
+function momentumScoreSummary(){
+ const limit=data.format==='BO5'?5:3,needed=data.format==='BO5'?3:2;
+ const sets=Array.isArray(data.score?.sets)?data.score.sets:[];
+ const wins=[0,0];let played=0,finished=false;
+ for(let r=0;r<limit;r++){
+  const row=sets[r];if(!row||row.a==null||row.b==null)continue;
+  const x=Number(row.a),y=Number(row.b);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||Math.max(x,y)!==3||Math.min(x,y)<0||Math.min(x,y)>2||finished)continue;
+  wins[x>y?0:1]++;played++;if(Math.max(...wins)>=needed)finished=true;
  }
- const feedback=document.createElement('p');feedback.className='match-editor-feedback';feedback.setAttribute('role','status');panel.append(feedback);
- const preview=document.createElement('strong');preview.className='match-editor-preview';panel.append(preview);
- const validate=()=>{
-  let wins=[0,0],ended=false,seenBlank=false,valid=true,reason='',sets=[];
-  for(let i=0;i<fields.length;i++){
-   const [a,b]=fields[i].map(input=>input.value===''?null:Number(input.value));
-   if(a==null&&b==null){seenBlank=true;sets.push({a:null,b:null});continue}
-   if(a==null||b==null){valid=false;reason='Isi kedua-dua skor pada R'+(i+1)+' atau kosongkan kedua-duanya.';break}
-   if(seenBlank){valid=false;reason='Lengkapkan round mengikut urutan, bermula R1.';break}
-   if(ended){valid=false;reason='R'+(i+1)+' tidak boleh dimainkan selepas pemenang sudah mencapai '+required+' round.';break}
-   if(Math.max(a,b)!==3||Math.min(a,b)>2){valid=false;reason='R'+(i+1)+' mesti berakhir 3–0, 3–1 atau 3–2 (atau terbalik).';break}
-   wins[a>b?0:1]++;sets.push({a,b});if(Math.max(...wins)>=required)ended=true;
-  }
-  const played=sets.filter(p=>p.a!=null).length;
-  // A complete match can end early; unfinished matches retain partial rounds.
-  if(!valid){feedback.textContent=reason;feedback.dataset.error='true';preview.textContent='';return null}
-  feedback.textContent='';delete feedback.dataset.error;
-  preview.textContent='Keputusan: '+wins[0]+' – '+wins[1]+(ended?' · FULL TIME':' · BELUM SELESAI');
-  return {sets,a:played?wins[0]:null,b:played?wins[1]:null,ended};
- };
- fields.flat().forEach(input=>input.addEventListener('change',validate));validate();
- const actions=document.createElement('div');actions.className='match-editor-actions';
- const save=document.createElement('button');save.type='button';save.className='match-editor-save';save.textContent='Simpan Keputusan';actions.append(save);
- const reset=document.createElement('button');reset.type='button';reset.textContent='Kosongkan Input';reset.onclick=()=>{fields.flat().forEach(input=>input.value='');validate()};actions.append(reset);
- panel.append(actions);
- save.onclick=()=>{
-  const result=validate();if(!result)return;
-  let saved;try{saved=JSON.parse(localStorage.getItem(stateKey)||'null')}catch(e){}
-  if(!saved||!saved.scores||!saved.roundSettings){feedback.textContent='Data kejohanan tidak ditemui. Buka Admin utama dan simpan kejohanan dahulu.';feedback.dataset.error='true';return}
-  if(!data.id||!Array.isArray(data.players)||!data.players[0]||!data.players[1]){feedback.textContent='Maklumat dua pemain belum lengkap.';feedback.dataset.error='true';return}
-  // Refuse stale editor updates if the main bracket has since changed both players.
-  const old=saved.scores[data.id];
-  if(old&&(old.aName!==data.players[0]||old.bName!==data.players[1])){feedback.textContent='Pemain perlawanan telah berubah. Buka semula Match Detail daripada Admin.';feedback.dataset.error='true';return}
-  saved.scores[data.id]={aName:data.players[0],bName:data.players[1],a:result.a,b:result.b,sets:result.sets};
-  saved.updatedAt=new Date().toISOString();
-  try{localStorage.setItem(stateKey,JSON.stringify(saved))}catch(e){feedback.textContent='Gagal menyimpan data kejohanan pada pelayar.';feedback.dataset.error='true';return}
-  const previous=Array.isArray(data.score?.sets)?data.score.sets:[];
-  result.sets.forEach((round,i)=>{
-   if(round.a!==previous[i]?.a||round.b!==previous[i]?.b){
-    if(Array.isArray(selections.momentumRounds))selections.momentumRounds[i]=[];
-    if(Array.isArray(selections.momentumSeconds))selections.momentumSeconds[i]=[];
-    if(Array.isArray(selections.momentumPerfect))selections.momentumPerfect[i]=[];
-   }
-  });
-  data.score={...saved.scores[data.id]};
-  store();apply();feedback.textContent='Keputusan disimpan. Kembali ke Admin utama untuk melihat bracket dikemas kini.';delete feedback.dataset.error;
- };
+ if(!played&&data.score?.a!=null&&data.score?.b!=null){
+  return {wins:[Number(data.score.a),Number(data.score.b)],finished:Math.max(Number(data.score.a),Number(data.score.b))>=needed};
+ }
+ return {wins,finished};
 }
-
+function saveMomentumMatch(){
+ const key='tekken-tournament-state-v1';let snapshot;
+ try{snapshot=JSON.parse(localStorage.getItem(key)||'null')}catch(error){}
+ if(!snapshot||!snapshot.scores||!snapshot.roundSettings){
+  alert('Data kejohanan tidak ditemui. Buka Admin utama dan log masuk dahulu.');return false;
+ }
+ if(!data?.id||!data.players?.[0]||!data.players?.[1])return false;
+ const old=snapshot.scores[data.id];
+ if(old&&(old.aName!==data.players[0]||old.bName!==data.players[1])){
+  alert('Nama pemain telah berubah. Buka semula Match Detail daripada Admin.');return false;
+ }
+ const count=data.format==='BO5'?5:3,needed=data.format==='BO5'?3:2;
+ const rounds=Array.from({length:count},(_,i)=>{
+  const prior=data.score?.sets?.[i];
+  return {a:prior?.a??null,b:prior?.b??null};
+ });
+ const edited=Array.isArray(selections.momentumEditedRounds)?selections.momentumEditedRounds:[];
+ for(let i=0;i<count;i++){
+  if(!edited[i])continue;
+  let points=Array.isArray(selections.momentumRounds?.[i])?selections.momentumRounds[i]:[];
+  const wins=[0,0];for(const side of points){
+   if(side!==0&&side!==1||Math.max(...wins)>=3)break;
+   wins[side]++;
+  }
+  rounds[i]=points.length?{a:wins[0],b:wins[1]}:{a:null,b:null};
+ }
+ const wins=[0,0];let ended=false,any=false;
+ for(let i=0;i<count;i++){
+  const row=rounds[i];
+  if(ended){
+   rounds[i]={a:null,b:null};
+   // Stop the match once either player wins the required number of rounds.
+   if(Array.isArray(selections.momentumRounds))selections.momentumRounds[i]=[];
+   if(Array.isArray(selections.momentumSeconds))selections.momentumSeconds[i]=[];
+   if(Array.isArray(selections.momentumPerfect))selections.momentumPerfect[i]=[];
+   continue;
+  }
+  if(row.a!=null&&row.b!=null)any=true;
+  const x=Number(row.a),y=Number(row.b);
+  if(row.a==null||row.b==null||Math.max(x,y)!==3||Math.min(x,y)<0||Math.min(x,y)>2)continue;
+  wins[x>y?0:1]++;
+  if(Math.max(...wins)>=needed)ended=true;
+ }
+ const next={aName:data.players[0],bName:data.players[1],a:any?wins[0]:null,b:any?wins[1]:null,sets:rounds};
+ snapshot.scores[data.id]=next;snapshot.updatedAt=new Date().toISOString();
+ try{
+  localStorage.setItem(key,JSON.stringify(snapshot));
+  if(!store())return false;
+ }catch(error){alert('Gagal menyimpan keputusan dalam pelayar.');return false}
+ data.score={...next};apply();return true;
+}
 function choose(field){if(!admin)return;const isMap=field.startsWith('stage');const choices=isMap?stages:characters;let back=document.createElement('div');back.className='chooser-backdrop';let panel=document.createElement('div');panel.className='chooser';let h=document.createElement('h3');h.textContent=isMap?'Pilih Map / Stage '+field.replace('stage',''):'Pilih Character '+field.split('_')[1]+' · '+data.players[field.startsWith('char0')?0:1];panel.append(h);let search=document.createElement('input');search.placeholder='Cari pilihan…';panel.append(search);let items=document.createElement('div');items.className='choices';panel.append(items);
 function draw(){items.replaceChildren();choices.filter(v=>v.toLowerCase().includes(search.value.toLowerCase())).forEach(v=>{let button=document.createElement('button');button.textContent=v;button.className=selections[field]===v?'selected':'';button.addEventListener('click',()=>{if(selections[field]!==v)delete selections[field+'Image'];selections[field]=v;store();back.remove();apply()});const catalog=(isMap?stageCatalog:characterCatalog)[v];if(catalog?.image){let thumb=document.createElement('img');thumb.src=catalog.image;thumb.alt='';thumb.loading='lazy';thumb.style.cssText='width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:8px';button.prepend(thumb)}items.append(button)})}search.addEventListener('input',draw);draw();
 let section=document.createElement('div');section.className='media-editor';
@@ -367,6 +358,6 @@ let clear=document.createElement('button');clear.textContent='Buang Gambar';clea
 upload.addEventListener('change',async()=>{let file=upload.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Sila pilih fail gambar');return}let objectUrl=URL.createObjectURL(file);let image=new Image();image.onload=()=>{let canvas=document.createElement('canvas');let max=isMap?1000:600,scale=Math.min(1,max/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);URL.revokeObjectURL(objectUrl);selections[imageKey]=canvas.toDataURL('image/jpeg',.72);if(store()){back.remove();apply()}};image.onerror=()=>{URL.revokeObjectURL(objectUrl);alert('Gambar tidak dapat dibuka')};image.src=objectUrl});
 let close=document.createElement('button');close.className='admin-chip';close.style.marginTop='14px';close.textContent='Tutup';close.onclick=()=>back.remove();panel.append(close);back.append(panel);back.addEventListener('click',e=>{if(e.target===back)back.remove()});document.body.append(back)}
 document.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.edit)));
-$('adminToggle').addEventListener('click',()=>{if(admin){admin=false;document.body.classList.remove('admin');$('adminToggle').textContent='Admin Login';renderRoundStats();renderMatchScoreEditor();return}let pass=prompt('Masukkan kata laluan Admin (demo)');if(pass==='Admin@777'){admin=true;document.body.classList.add('admin');$('adminToggle').textContent='Log out';renderRoundStats();renderMatchScoreEditor()}else if(pass!==null)alert('Kata laluan salah')});
+$('adminToggle').addEventListener('click',()=>{if(admin){admin=false;document.body.classList.remove('admin');$('adminToggle').textContent='Admin Login';renderRoundStats();return}let pass=prompt('Masukkan kata laluan Admin (demo)');if(pass==='Admin@777'){admin=true;document.body.classList.add('admin');$('adminToggle').textContent='Log out';renderRoundStats();renderMatchScoreEditor()}else if(pass!==null)alert('Kata laluan salah')});
 apply();Promise.all([fetch('Character/catalog.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('Map/catalog.json?v=20261130-23').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,m])=>{characterCatalog=c;stageCatalog=m;apply()});
 </script></body></html>
