@@ -104,6 +104,17 @@ function renderRoundStats(){
   if(fallback.length)simulatedRounds++;
   recorded+=events.length;
   const label=tag('text',{x:(x0+x1)/2,y:215,'text-anchor':'middle','font-size':25,'font-weight':850,fill:'#f2f2f2'});label.textContent='R'+(i+1);
+  // Place the point score at the end of its own round; leave a clear gutter
+  // between the final plotted dot and these two large white values.
+  const set=sets[i],hasSet=set?.a!=null&&set?.b!=null;
+  const pointTotals=[events.filter(v=>v===0).length,events.filter(v=>v===1).length];
+  const roundScores=events.length?pointTotals:hasSet?[Number(set.a),Number(set.b)]:null;
+  if(roundScores){
+   for(let side=0;side<2;side++){
+    const scoreText=tag('text',{x:x1-13,y:side===0?88:160,'text-anchor':'end','font-size':28,'font-weight':900,fill:'#ffffff','font-variant-numeric':'tabular-nums'});
+    scoreText.textContent=String(roundScores[side]);
+   }
+  }
   if(!events.length)continue;
   // Every dot represents a recorded point winner, not an inferred score.
   const coords=events.map((v,j)=>{
@@ -111,7 +122,7 @@ function renderRoundStats(){
    const seconds=measured?provided:durationFor(i,j,v);
    if(!measured)estimatedSeconds++;
    totals[v]+=seconds;matchSeconds+=seconds;
-   return {x:x0+16+(j+.5)*(x1-x0-32)/events.length,y:v===0?78:149,side:v,seconds,cumulative:matchSeconds};
+   return {x:x0+12+(j+.5)*(x1-x0-68)/events.length,y:v===0?78:149,side:v,seconds,cumulative:matchSeconds};
   });
   if(coords.length>1)tag('polyline',{points:coords.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#d62c78','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'});
   const flags=Array.isArray(perfectRounds[i])?perfectRounds[i]:[];
