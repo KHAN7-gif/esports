@@ -65,3 +65,38 @@
 .player-profile-dialog .profile-metrics strong{color:#153765}
 .player-profile-dialog .profile-metrics span{color:#617997}
 @media(max-width:600px){.player-profile-dialog .profile-hero{padding:17px}.player-profile-dialog .profile-hero .player-identity .match-player-name strong{font-size:clamp(17px,4.8vw,25px);overflow-wrap:anywhere}}
+/* Home spotlight: live league summary and upcoming match. */
+.lel-home-overview{gap:40px}
+.home-league-hero,.home-next-match{position:relative;overflow:hidden;border:1px solid #385175;border-radius:22px;box-shadow:0 18px 38px #10274720;color:#fff;background:linear-gradient(125deg,#091a32,#102747 72%,#0a1b35);padding:28px}
+.home-league-hero{padding:34px 28px;background:radial-gradient(ellipse at 87% 8%,#1c4486,transparent 66%),linear-gradient(120deg,#09182e,#10284e);}
+.home-league-hero:before{content:'';position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(#3265ff,#e63160)}
+.home-league-kicker{font-size:12px;font-weight:750;letter-spacing:2px;color:#a6c2ef;margin:0 0 16px}
+.home-league-hero h2{font-size:clamp(22px,3vw,36px);line-height:1.2;font-weight:850;letter-spacing:-.6px;color:white;margin:0 0 14px}
+.home-league-tagline{color:#c1d2ec;font-size:12px;font-weight:700;letter-spacing:1.6px;line-height:1.7;margin:0}
+.home-league-season{display:inline-flex;border:1px solid #ffffff45;border-radius:30px;background:#ffffff12;padding:10px 16px;font-size:14px;font-weight:650;margin-top:22px}
+.home-league-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 0}
+.home-league-numbers>div{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:9px;padding:18px 8px;background:#ffffff12;border:1px solid #ffffff26;border-radius:15px;text-align:center;min-width:0}
+.home-league-numbers dt{font-size:11px;font-weight:700;letter-spacing:.6px;color:#becfed;line-height:1.4}
+.home-league-numbers dd{font-size:30px;line-height:1;font-weight:800;margin:0;color:white;font-variant-numeric:tabular-nums}
+.home-next-match .home-section-heading{margin-bottom:24px;gap:12px}
+.home-next-match .home-section-heading h2{color:#fff;font-size:24px;letter-spacing:.2px}
+.home-next-match .home-section-heading>button{color:#d2dff1;font-size:12px}
+.home-next-card{border:1px solid #ffffff2a;background:#ffffff0d;border-radius:16px;padding:14px}
+.home-next-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.home-next-meta>strong{font-size:12px;letter-spacing:.4px;line-height:1.5;color:#b9cce9}
+.home-next-badge{background:#cf2050;color:#fff;border-radius:6px;padding:8px 10px;font-size:12px;font-weight:750;letter-spacing:.5px}
+.home-next-badge.live{background:#b51b3d}
+.home-next-card .home-match-row{background:#f5f8ff;min-height:104px;padding:14px 10px;grid-template-columns:minmax(0,1fr) 32px 90px 32px minmax(0,1fr);gap:6px}
+.home-next-card .home-match-person>strong{font-size:13px}
+.home-next-card .home-match-person{gap:8px}
+.home-next-card .home-match-person .avatar{width:32px;height:42px;flex-basis:32px}
+.home-next-card .home-match-center>strong{font-size:12px}
+.home-next-card .home-match-center>small{font-size:9px}
+.home-next-card .home-match-center .scheduled{font-size:16px;color:#2863ce}
+.home-next-card .home-match-score{font-size:28px}
+.home-match-details{display:flex;align-items:center;justify-content:center;margin:18px auto 0;padding:14px 24px;min-height:46px;border:0;border-radius:9px;background:#e52659;color:#fff;font-size:14px;font-weight:750;letter-spacing:.7px;text-transform:uppercase}
+.home-match-details:hover{background:#c91e4c}
+.home-next-empty{padding:24px 14px;border:1px solid #ffffff2a;border-radius:15px;line-height:1.7;background:#ffffff09}
+.home-next-empty p{color:#bfcee4;margin:8px 0 0;font-size:14px}
+@media(min-width:1100px){.home-league-hero{padding:38px}.home-league-numbers{max-width:650px}.home-next-card .home-match-row{grid-template-columns:minmax(0,1fr) 50px 125px 50px minmax(0,1fr);padding:20px}.home-next-card .home-match-person>strong{font-size:16px}}
+@media(max-width:600px){.lel-home-overview{gap:36px}.home-league-hero{padding:28px 18px}.home-league-hero h2{font-size:23px}.home-league-kicker{font-size:10px;letter-spacing:1.6px}.home-league-tagline{font-size:10px;letter-spacing:1px}.home-league-numbers{gap:8px;margin-top:24px}.home-league-numbers>div{padding:16px 5px;border-radius:12px}.home-league-numbers dd{font-size:27px}.home-league-numbers dt{font-size:9px;letter-spacing:.35px}.home-next-match{padding:20px 14px;border-radius:18px}.home-next-match .home-section-heading h2{font-size:21px}.home-next-card{padding:11px}.home-next-card .home-match-row{grid-template-columns:minmax(0,1fr) 20px 64px 20px minmax(0,1fr);gap:3px;padding:12px 6px;min-height:92px}.home-next-card .home-match-person{gap:5px}.home-next-card .home-match-person>strong{font-size:10px}.home-next-card .home-match-person .avatar{width:24px;height:34px;flex-basis:24px}.home-next-card .home-match-center>strong{font-size:10px}.home-next-card .home-match-center .scheduled{font-size:14px}.home-next-card .home-match-center>small{font-size:8px}.home-next-card .home-match-score{font-size:23px}.home-next-meta>strong{font-size:11px}.home-next-badge{font-size:10px}.home-match-details{font-size:12px}.workspace main[data-page=home]>.page-heading h1,.workspace main[data-page=home]>.page-heading>div>.eyebrow{display:none}.workspace main[data-page=home]>.page-heading{margin-bottom:26px}.workspace main[data-page=home]{padding-top:12px}}
