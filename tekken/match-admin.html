@@ -71,11 +71,22 @@ function renderRoundStats(){
   return points;
  };
  let simulatedRounds=0;
+ const secondsRounds=Array.isArray(selections.momentumSeconds)?selections.momentumSeconds:[];
+ const durationFor=(round,point,side)=>{
+  // Deterministic demo seconds from 10–60, stable across reloads.
+  let hash=0;const seed=String(data.id||'MATCH')+'-'+round+'-'+point+'-'+side;
+  for(let j=0;j<seed.length;j++)hash=(Math.imul(hash,31)+seed.charCodeAt(j))|0;
+  return 10+(Math.abs(hash)%51);
+ };
+ const clock=secs=>Math.floor(secs/60).toString().padStart(2,'0')+':'+(secs%60).toString().padStart(2,'0');
+ const totals=[0,0];let matchSeconds=0,estimatedSeconds=0;
  const wrapper=document.createElement('div');wrapper.className='round-momentum round-momentum-detailed round-momentum-aligned';
- const title=document.createElement('strong');title.textContent='ROUND MOMENTUM';wrapper.append(title);
+ const header=document.createElement('div');header.className='momentum-heading-row';
+ const title=document.createElement('strong');title.textContent='ROUND MOMENTUM';header.append(title);
+ const totalLabel=document.createElement('span');totalLabel.className='momentum-total';header.append(totalLabel);wrapper.append(header);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  const left=25,right=975,width=1000,top=22,bottom=182,mid=102;
- svg.setAttribute('viewBox','0 0 1000 210');svg.setAttribute('role','img');
+ svg.setAttribute('viewBox','0 0 1000 245');svg.setAttribute('role','img');
  svg.setAttribute('aria-label','Graf momentum bagi '+(data.players?.[0]||'Player 1')+' dan '+(data.players?.[1]||'Player 2'));
  const tag=(name,attrs,parent=svg)=>{const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));parent.append(node);return node};
  tag('line',{x1:left,y1:mid,x2:right,y2:mid,stroke:'#454545','stroke-width':2,'stroke-dasharray':'7 9'});
@@ -88,16 +99,29 @@ function renderRoundStats(){
   const events=saved.length?saved:fallback;
   if(fallback.length)simulatedRounds++;
   recorded+=events.length;
-  const label=tag('text',{x:(x0+x1)/2,y:203,'text-anchor':'middle','font-size':25,'font-weight':850,fill:'#f2f2f2'});label.textContent='R'+(i+1);
+  const label=tag('text',{x:(x0+x1)/2,y:215,'text-anchor':'middle','font-size':25,'font-weight':850,fill:'#f2f2f2'});label.textContent='R'+(i+1);
   if(!events.length)continue;
   // Every dot represents a recorded point winner, not an inferred score.
-  const coords=events.map((v,j)=>({x:x0+16+(j+.5)*(x1-x0-32)/events.length,y:v===0?67:138,side:v}));
+  const coords=events.map((v,j)=>{
+   const provided=secondsRounds[i]?.[j],measured=Number.isInteger(provided)&&provided>=1&&provided<=60;
+   const seconds=measured?provided:durationFor(i,j,v);
+   if(!measured)estimatedSeconds++;
+   totals[v]+=seconds;matchSeconds+=seconds;
+   return {x:x0+16+(j+.5)*(x1-x0-32)/events.length,y:v===0?78:149,side:v,seconds,cumulative:matchSeconds};
+  });
   if(coords.length>1)tag('polyline',{points:coords.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#d62c78','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'});
   for(const p of coords){
    const dot=tag('circle',{cx:p.x,cy:p.y,r:9.5,fill:p.side===0?'#d62c78':'#3263a1',stroke:'none'});
-   const t=tag('title',{},dot);t.textContent=(p.side===0?data.players?.[0]:data.players?.[1])||'Player';
+   const tooltip=tag('title',{},dot);
+   tooltip.textContent=((data.players?.[p.side]||'Player '+(p.side+1))+' · '+p.seconds+' saat · jumlah terkumpul '+clock(p.cumulative));
+   const secondsLabel=tag('text',{x:p.x,y:p.side===0?55:176,'text-anchor':'middle','font-size':15,'font-weight':750,fill:p.side===0?'#f887bc':'#9ec4ff'});
+   secondsLabel.textContent=p.seconds+'s';
   }
+  const roundTotal=coords.reduce((sum,p)=>sum+p.seconds,0);
+  const totalText=tag('text',{x:(x0+x1)/2,y:239,'text-anchor':'middle','font-size':15,'font-weight':650,fill:'#aab4c1'});
+  totalText.textContent=clock(roundTotal);
  }
+ totalLabel.textContent='JUMLAH PERLAWANAN · '+clock(matchSeconds);
  // Keep both player names inside the dark panel without covering the plotted rounds.
  const chartRow=document.createElement('div');chartRow.className='momentum-chart-row';
  const names=document.createElement('div');names.className='momentum-player-labels';
@@ -105,11 +129,13 @@ function renderRoundStats(){
   const item=document.createElement('div');item.className='momentum-player-label '+className;
   const dot=document.createElement('span');dot.className='momentum-player-dot';dot.setAttribute('aria-hidden','true');
   const label=document.createElement('span');label.className='momentum-player-name';label.textContent=data.players?.[index]||'Player '+(index+1);
-  label.title=label.textContent;item.append(dot,label);names.append(item);
+  label.title=label.textContent;item.append(dot,label);
+  const playerTime=document.createElement('small');playerTime.className='momentum-player-time';
+  playerTime.textContent=clock(totals[index])+' · '+(index===0?'Magenta':'Biru');item.append(playerTime);names.append(item);
  });
  chartRow.append(names,svg);wrapper.append(chartRow);
  const caption=document.createElement('p');caption.className='momentum-graph-note';
- caption.textContent=simulatedRounds?'SIMULASI daripada skor round — bukan urutan mata sebenar.':recorded?'':'Belum ada mata direkodkan.';
+ caption.textContent=recorded?(simulatedRounds?'Urutan titik disimulasi bagi round tanpa rekod. ':'')+(estimatedSeconds?'Masa setiap mata ialah data dummy (10–60 saat).':'Masa mata direkodkan.')+' Jumlah pemain mengikut mata dimenangi; masa perlawanan ialah gabungan semua mata.':'Belum ada mata direkodkan.';
  if(caption.textContent)wrapper.append(caption);
  if(admin){
   const editor=document.createElement('div');editor.className='momentum-editor';
@@ -131,11 +157,15 @@ function renderRoundStats(){
       const used=sequence.filter(v=>v===side).length,limit=Number(target[side===0?'a':'b']);
       if(used>=limit){alert('Jumlah mata tidak boleh melebihi skor round.');return}
      }
+     const pointIndex=selections.momentumRounds[i].length;
+     if(!Array.isArray(selections.momentumSeconds))selections.momentumSeconds=[];
+     if(!Array.isArray(selections.momentumSeconds[i]))selections.momentumSeconds[i]=[];
+     selections.momentumSeconds[i][pointIndex]=durationFor(i,pointIndex,side);
      selections.momentumRounds[i].push(side);if(store())renderRoundStats()};
     row.append(btn);
    }
    const undo=document.createElement('button');undo.type='button';undo.textContent='Undo';undo.className='momentum-action';
-   undo.onclick=()=>{if(Array.isArray(selections.momentumRounds?.[i])){selections.momentumRounds[i].pop();if(store())renderRoundStats()}};row.append(undo);
+   undo.onclick=()=>{if(Array.isArray(selections.momentumRounds?.[i])){selections.momentumRounds[i].pop();if(Array.isArray(selections.momentumSeconds?.[i]))selections.momentumSeconds[i].pop();if(store())renderRoundStats()}};row.append(undo);
    editor.append(row);
   }
   wrapper.append(editor);
