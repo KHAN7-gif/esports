@@ -412,6 +412,18 @@ function generateDummyTournament(){
       selection['char'+side+'_'+r]=demoCharacters[(i*3+side*5+r-1)%demoCharacters.length];
     }
     for(let r=1;r<=3;r++)selection['stage'+r]=demoStages[(i*2+r-1)%demoStages.length];
+    // Demo-only point sequence for the Round Momentum chart; counts match each saved round score.
+    selection.momentumRounds=sets.map((set,roundIndex)=>{
+      const aWins=Number(set.a)||0,bWins=Number(set.b)||0,points=[];
+      let aLeft=aWins,bLeft=bWins,step=0;
+      // Interleave points for visible rallies while preserving exact score totals.
+      while(aLeft+bLeft>0){
+        const preferA=(step+roundIndex+i)%3!==1;
+        const side=preferA?(aLeft>0?0:1):(bLeft>0?1:0);
+        points.push(side);if(side===0)aLeft--;else bLeft--;step++;
+      }
+      return points;
+    });
     try{localStorage.setItem('tekken-selection-'+id,JSON.stringify(selection));dummyKeys.push(id)}catch(e){}
   }
   dummyActive=true;$('clearDummy').hidden=false;activeTab='Overview';render();
