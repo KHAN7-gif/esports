@@ -221,3 +221,21 @@ body{background:#fff!important;color:#172235!important}
  .round-momentum-aligned .momentum-player-label{font-size:9px;gap:4px}
  .round-momentum-aligned .momentum-player-dot{width:6px;height:6px;flex-basis:6px}
 }
+
+
+/* Round Momentum time annotations — individual seconds and aggregate time */
+.round-momentum-aligned .momentum-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 8px}
+.round-momentum-aligned .momentum-heading-row>strong{display:block;color:#f5f5f5;font-size:13px;font-weight:850;letter-spacing:.035em}
+.round-momentum-aligned .momentum-total{font-size:11px;font-weight:750;color:#f0f0f0;background:#252525;border:1px solid #484848;border-radius:7px;padding:6px 9px;white-space:normal;text-align:right}
+.round-momentum-aligned .momentum-player-label{flex-wrap:wrap;align-content:flex-start}
+.round-momentum-aligned .momentum-player-time{display:block;flex-basis:100%;padding-left:15px;color:#b4becd;font-size:10px;font-weight:700;line-height:1.5}
+.round-momentum-aligned .momentum-chart-row>svg{aspect-ratio:1000/245!important;max-height:260px!important}
+.round-momentum-aligned .momentum-player-labels{padding:21px 0 54px}
+@media(max-width:600px){
+ .round-momentum-aligned .momentum-heading-row{gap:5px;align-items:flex-start}
+ .round-momentum-aligned .momentum-heading-row>strong{font-size:10px}
+ .round-momentum-aligned .momentum-total{font-size:9px;padding:4px 6px}
+ .round-momentum-aligned .momentum-player-time{font-size:8px;padding-left:0}
+ .round-momentum-aligned .momentum-player-labels{padding:8px 0 31px}
+ .round-momentum-aligned .momentum-chart-row>svg{aspect-ratio:1000/245!important;min-height:95px!important}
+}
