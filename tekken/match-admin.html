@@ -74,14 +74,8 @@ function renderRoundStats(){
  };
  let simulatedRounds=0;
  const secondsRounds=Array.isArray(selections.momentumSeconds)?selections.momentumSeconds:[];
- const perfectRounds=Array.isArray(selections.momentumPerfect)?selections.momentumPerfect:null;
- // Older dummy matches get a stable demo highlight, even if they lack saved flags.
- const demoPerfectIndex=(round,length)=>{
-  if(!length)return -1;
-  let hash=0;const seed=String(data.id||'MATCH')+'|PERFECT|'+round;
-  for(let k=0;k<seed.length;k++)hash=(Math.imul(hash,33)+seed.charCodeAt(k))|0;
-  return Math.abs(hash)%3===0?Math.abs(hash>>>3)%length:-1;
- };
+ const perfectRounds=Array.isArray(selections.momentumPerfect)?selections.momentumPerfect:[];
+// PERFECT is set manually by Admin for an actual scoring point. No random demo markers.
  const durationFor=(round,point,side)=>{
   // Deterministic demo seconds from 10–60, stable across reloads.
   let hash=0;const seed=String(data.id||'MATCH')+'-'+round+'-'+point+'-'+side;
@@ -120,13 +114,13 @@ function renderRoundStats(){
    return {x:x0+16+(j+.5)*(x1-x0-32)/events.length,y:v===0?78:149,side:v,seconds,cumulative:matchSeconds};
   });
   if(coords.length>1)tag('polyline',{points:coords.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#d62c78','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'});
-  const flags=perfectRounds&&Array.isArray(perfectRounds[i])?perfectRounds[i]:null;
-  const fallbackPerfect=flags?-1:demoPerfectIndex(i,coords.length);
+  const flags=Array.isArray(perfectRounds[i])?perfectRounds[i]:[];
+  const perfectIndex=flags.findIndex((value,j)=>value===true&&j<coords.length);
   for(const [pointIndex,p] of coords.entries()){
-   const perfect=flags?flags[pointIndex]===true:pointIndex===fallbackPerfect;
+   const perfect=pointIndex===perfectIndex;
    const dot=tag('circle',{cx:p.x,cy:p.y,r:9.5,fill:perfect?'#ffc83d':(p.side===0?'#d62c78':'#3263a1'),stroke:perfect?'#ffe29b':'none','stroke-width':perfect?1.5:0});
    const tooltip=tag('title',{},dot);
-   tooltip.textContent=((data.players?.[p.side]||'Player '+(p.side+1))+(perfect?' · PERFECT (dummy)':'')+' · '+p.seconds+' saat · jumlah terkumpul '+clock(p.cumulative));
+   tooltip.textContent=((data.players?.[p.side]||'Player '+(p.side+1))+(perfect?' · PERFECT':'')+' · '+p.seconds+' saat · jumlah terkumpul '+clock(p.cumulative));
    const secondsLabel=tag('text',{x:p.x,y:p.side===0?55:176,'text-anchor':'middle','font-size':15,'font-weight':750,fill:p.side===0?'#f887bc':'#9ec4ff'});
    secondsLabel.textContent=p.seconds+'s';
    if(perfect){
@@ -139,6 +133,10 @@ function renderRoundStats(){
   const roundTotal=coords.reduce((sum,p)=>sum+p.seconds,0);
   const totalText=tag('text',{x:(x0+x1)/2,y:239,'text-anchor':'middle','font-size':15,'font-weight':650,fill:'#aab4c1'});
   totalText.textContent=clock(roundTotal);
+  if(perfectIndex>=0){
+   const perfectLabel=tag('text',{x:(x0+x1)/2,y:188,'text-anchor':'middle','font-size':12,'font-weight':850,fill:'#ffc83d'});
+   perfectLabel.textContent='★ PERFECT';
+  }
  }
  totalLabel.textContent='JUMLAH PERLAWANAN · '+clock(matchSeconds);
  // Keep both player names inside the dark panel without covering the plotted rounds.
@@ -154,7 +152,7 @@ function renderRoundStats(){
  });
  chartRow.append(names,svg);wrapper.append(chartRow);
  const caption=document.createElement('p');caption.className='momentum-graph-note';
- caption.textContent=recorded?(simulatedRounds?'Urutan titik disimulasi bagi round tanpa rekod. ':'')+(estimatedSeconds?'Masa setiap mata ialah data dummy (10–60 saat). ':'Masa mata direkodkan. ')+'PERFECT ialah penanda demo rawak, bukan berdasarkan skor 3–0. Jumlah masa ialah gabungan semua mata.':'Belum ada mata direkodkan.';
+ caption.textContent=recorded?(simulatedRounds?'Urutan titik disimulasi bagi round tanpa rekod. ':'')+(estimatedSeconds?'Masa setiap mata ialah data dummy (10–60 saat). ':'Masa mata direkodkan. ')+'PERFECT ditanda oleh Admin pada mata terpilih. Jumlah masa ialah gabungan semua mata.':'Belum ada mata direkodkan.';
  if(caption.textContent)wrapper.append(caption);
  if(admin){
   const editor=document.createElement('div');editor.className='momentum-editor';
