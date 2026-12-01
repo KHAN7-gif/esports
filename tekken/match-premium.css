@@ -92,3 +92,18 @@ body{background:#fff!important;color:#172235!important}
 .round-momentum p{font-size:11px;color:#667a94;text-align:center;margin:2px 0 0}
 @media(min-width:680px){.round-stats-cards:has(.round-stat-card:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:540px){.round-stats-heading{align-items:flex-start;flex-wrap:wrap}.round-stats-heading span{font-size:10px}.round-stats-cards{gap:5px}.round-stat-card{padding:8px 4px}.round-stat-card strong{font-size:17px}.round-stat-card span{font-size:9px}.round-momentum{padding:9px}.round-momentum svg{height:108px}}
+
+
+/* Point-by-point round momentum with visible per-round sections */
+.round-momentum-detailed{padding:16px 13px 12px}
+.round-momentum-detailed svg{display:block;width:100%;height:auto;min-height:145px;aspect-ratio:1000/210;max-height:230px}
+.round-momentum-detailed>p{margin:5px 0 0;color:#6b7d96;font-size:11px;text-align:center}
+.momentum-editor{border-top:1px solid #dfe7f0;margin-top:15px;padding-top:10px}
+.momentum-editor>p{font-size:11px;color:#6b7d96;margin:0 0 12px}
+.momentum-edit-round{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0}
+.momentum-edit-round>strong{min-width:30px;color:#293b56;font-size:12px}
+.momentum-action{border:1px solid #cdd7e4!important;border-radius:8px!important;background:#f8fafc!important;color:#2c405f!important;padding:8px 10px!important;font-size:11px!important;cursor:pointer}
+.momentum-action.pink{border-color:#e6b6d0!important;color:#a52667!important}
+.momentum-action.blue{border-color:#b9cce6!important;color:#29528a!important}
+.momentum-action:hover{background:#eef3f9!important}
+@media(max-width:540px){.round-momentum-detailed{padding:9px 5px}.round-momentum-detailed svg{min-height:102px;max-height:150px}.momentum-action{padding:7px!important;font-size:10px!important}}
