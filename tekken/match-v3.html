@@ -45,6 +45,23 @@ function renderRoundStats(){
  header.lastChild.textContent='Kemenangan round '+wins[0]+' : '+wins[1];
 
  const momentum=Array.isArray(selections.momentumRounds)?selections.momentumRounds:[];
+ // Existing matches may have round totals but no recorded point order.
+ // Render a clearly labelled synthetic path only; never persist or present it as real events.
+ const simulatedPoints=(roundIndex)=>{
+  const set=sets[roundIndex];
+  if(set?.a==null||set?.b==null)return [];
+  let a=Number(set.a),b=Number(set.b);
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a+b===0||a+b>30)return [];
+  const sequence=[];
+  while(a+b>0){
+   // Interleave both players where possible while respecting the recorded final totals.
+   const preferred=(sequence.length+roundIndex)%2;
+   const side=preferred===0?(a>0?0:1):(b>0?1:0);
+   sequence.push(side);if(side===0)a--;else b--;
+  }
+  return sequence;
+ };
+ let simulatedRounds=0;
  const wrapper=document.createElement('div');wrapper.className='round-momentum round-momentum-detailed';
  const title=document.createElement('strong');title.textContent='ROUND MOMENTUM';wrapper.append(title);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -57,7 +74,10 @@ function renderRoundStats(){
  for(let i=0;i<count;i++){
   const x0=left+i*(right-left)/count,x1=left+(i+1)*(right-left)/count;
   if(i>0)tag('line',{x1:x0,y1:top,x2:x0,y2:bottom,stroke:'#484848','stroke-width':2,'stroke-dasharray':'7 8'});
-  const events=Array.isArray(momentum[i])?momentum[i].filter(v=>v===0||v===1).slice(0,30):[];
+  const saved=Array.isArray(momentum[i])?momentum[i].filter(v=>v===0||v===1).slice(0,30):[];
+  const fallback=saved.length?[]:simulatedPoints(i);
+  const events=saved.length?saved:fallback;
+  if(fallback.length)simulatedRounds++;
   recorded+=events.length;
   const label=tag('text',{x:(x0+x1)/2,y:203,'text-anchor':'middle','font-size':25,'font-weight':850,fill:'#f2f2f2'});label.textContent='R'+(i+1);
   if(!events.length)continue;
@@ -71,7 +91,9 @@ function renderRoundStats(){
  }
  wrapper.append(svg);
  const caption=document.createElement('p');
- caption.textContent=recorded?'Titik merah jambu: '+(data.players?.[0]||'Player 1')+' · Titik biru: '+(data.players?.[1]||'Player 2'):'Urutan mata belum direkodkan. Skor round sahaja tidak menentukan momentum setiap mata.';
+ caption.textContent=recorded
+  ?('Magenta: '+(data.players?.[0]||'Player 1')+' · Biru: '+(data.players?.[1]||'Player 2')+(simulatedRounds?' · SIMULASI daripada skor round (bukan urutan sebenar)':' · Urutan mata direkodkan'))
+  :'Belum ada skor round atau urutan mata untuk dipaparkan.';
  wrapper.append(caption);
  if(admin){
   const editor=document.createElement('div');editor.className='momentum-editor';
