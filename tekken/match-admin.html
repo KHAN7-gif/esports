@@ -250,11 +250,12 @@ function renderMatchScoreEditor(){
  const feedback=document.createElement('p');feedback.className='match-editor-feedback';feedback.setAttribute('role','status');panel.append(feedback);
  const preview=document.createElement('strong');preview.className='match-editor-preview';panel.append(preview);
  const validate=()=>{
-  let wins=[0,0],ended=false,valid=true,reason='',sets=[];
+  let wins=[0,0],ended=false,seenBlank=false,valid=true,reason='',sets=[];
   for(let i=0;i<fields.length;i++){
    const [a,b]=fields[i].map(input=>input.value===''?null:Number(input.value));
-   if(a==null&&b==null){sets.push({a:null,b:null});continue}
+   if(a==null&&b==null){seenBlank=true;sets.push({a:null,b:null});continue}
    if(a==null||b==null){valid=false;reason='Isi kedua-dua skor pada R'+(i+1)+' atau kosongkan kedua-duanya.';break}
+   if(seenBlank){valid=false;reason='Lengkapkan round mengikut urutan, bermula R1.';break}
    if(ended){valid=false;reason='R'+(i+1)+' tidak boleh dimainkan selepas pemenang sudah mencapai '+required+' round.';break}
    if(Math.max(a,b)!==3||Math.min(a,b)>2){valid=false;reason='R'+(i+1)+' mesti berakhir 3–0, 3–1 atau 3–2 (atau terbalik).';break}
    wins[a>b?0:1]++;sets.push({a,b});if(Math.max(...wins)>=required)ended=true;
