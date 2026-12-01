@@ -344,6 +344,7 @@ function renderMatchScoreEditor(){
    if(round.a!==previous[i]?.a||round.b!==previous[i]?.b){
     if(Array.isArray(selections.momentumRounds))selections.momentumRounds[i]=[];
     if(Array.isArray(selections.momentumSeconds))selections.momentumSeconds[i]=[];
+    if(Array.isArray(selections.momentumPerfect))selections.momentumPerfect[i]=[];
    }
   });
   data.score={...saved.scores[data.id]};
