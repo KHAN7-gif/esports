@@ -177,7 +177,9 @@ function renderRoundStats(){
   if(!Array.isArray(selections.momentumRounds))selections.momentumRounds=[];
   if(!Array.isArray(selections.momentumSeconds))selections.momentumSeconds=[];
   if(!Array.isArray(selections.momentumPerfect))selections.momentumPerfect=[];
-  if(!Array.isArray(selections.momentumRounds[roundIndex])||!selections.momentumRounds[roundIndex].length)
+  if(!Array.isArray(selections.momentumRounds[roundIndex])||
+     selections.momentumRounds[roundIndex].length!==events.length||
+     selections.momentumRounds[roundIndex].some((point,j)=>point!==events[j]))
    selections.momentumRounds[roundIndex]=events.slice();
   if(!Array.isArray(selections.momentumSeconds[roundIndex]))selections.momentumSeconds[roundIndex]=[];
   selections.momentumRounds[roundIndex].forEach((side,j)=>{
@@ -201,28 +203,52 @@ function renderRoundStats(){
    for(let side=0;side<2;side++){
     const btn=document.createElement('button');btn.type='button';btn.className=side===0?'momentum-action pink':'momentum-action blue';
     btn.textContent='+ '+(data.players?.[side]||'Player '+(side+1));
-    btn.onclick=()=>{if(!Array.isArray(selections.momentumRounds))selections.momentumRounds=[];
-     if(!Array.isArray(selections.momentumRounds[i]))selections.momentumRounds[i]=[];
-     const sequence=validatedMomentum(i);
-     if(sequence.length!==selections.momentumRounds[i].length||sequence.filter(v=>v===0).length===3||sequence.filter(v=>v===1).length===3){
-      alert('Round tamat apabila pemain pertama mencapai 3 mata. Gunakan Undo atau semak skor round.');return;
-     }
-     const target=sets[i];
-     if(target?.a!=null&&target?.b!=null){
-      const used=sequence.filter(v=>v===side).length,limit=Number(target[side===0?'a':'b']);
-      if(used>=limit){alert('Jumlah mata tidak boleh melebihi skor round.');return}
-     }
-     const pointIndex=selections.momentumRounds[i].length;
-     if(!Array.isArray(selections.momentumSeconds))selections.momentumSeconds=[];
-     if(!Array.isArray(selections.momentumSeconds[i]))selections.momentumSeconds[i]=[];
+    btn.onclick=()=>{
      const seconds=Number(inputTime.value);
-     if(!Number.isInteger(seconds)||seconds<1||seconds>60){alert('Masukkan masa antara 1 hingga 60 saat.');return}
-     selections.momentumSeconds[i][pointIndex]=seconds;
-     selections.momentumRounds[i].push(side);if(store())renderRoundStats()};
+     if(!Number.isInteger(seconds)||seconds<1||seconds>60){
+      alert('Masukkan masa antara 1 hingga 60 saat.');return
+     }
+     const previous=validatedMomentum(i);
+     const sequence=previous.length?previous:simulatedPoints(i);
+     if(sequence.filter(v=>v===0).length===3||sequence.filter(v=>v===1).length===3){
+      alert('Round tamat pada 3 mata. Gunakan Undo untuk mengubah keputusan.');return
+     }
+     // Rounds must be completed in order and stop after a BO3/BO5 match winner.
+     if(i>0){
+      const needed=data.format==='BO5'?3:2;const wins=[0,0];
+      for(let r=0;r<i;r++){
+       const score=sets[r],a=Number(score?.a),b=Number(score?.b);
+       if(score?.a==null||score?.b==null||Math.max(a,b)!==3||Math.min(a,b)>2){
+        alert('Lengkapkan round sebelumnya sebelum R'+(i+1)+'.');return
+       }
+       wins[a>b?0:1]++;
+       if(Math.max(...wins)>=needed){
+        alert('Perlawanan sudah tamat. Round seterusnya tidak diperlukan.');return
+       }
+      }
+     }
+     ensureEditableRound(i,sequence);
+     if(!Array.isArray(selections.momentumEditedRounds))selections.momentumEditedRounds=[];
+     selections.momentumEditedRounds[i]=true;
+     selections.momentumRounds[i].push(side);
+     selections.momentumSeconds[i].push(seconds);
+     saveMomentumMatch();
+    };
     row.append(btn);
    }
    const undo=document.createElement('button');undo.type='button';undo.textContent='Undo';undo.className='momentum-action';
-   undo.onclick=()=>{if(Array.isArray(selections.momentumRounds?.[i])){selections.momentumRounds[i].pop();if(Array.isArray(selections.momentumSeconds?.[i]))selections.momentumSeconds[i].pop();if(Array.isArray(selections.momentumPerfect?.[i]))selections.momentumPerfect[i].pop();if(store())renderRoundStats()}};row.append(undo);
+   undo.onclick=()=>{
+    const existing=validatedMomentum(i);
+    const visible=existing.length?existing:simulatedPoints(i);
+    if(!visible.length)return;
+    ensureEditableRound(i,visible);
+    if(!Array.isArray(selections.momentumEditedRounds))selections.momentumEditedRounds=[];
+    selections.momentumEditedRounds[i]=true;
+    selections.momentumRounds[i].pop();
+    selections.momentumSeconds[i].pop();
+    selections.momentumPerfect[i].pop();
+    saveMomentumMatch();
+   };row.append(undo);
    const existing=validatedMomentum(i);
    const visibleEvents=existing.length?existing:simulatedPoints(i);
    if(visibleEvents.length){
