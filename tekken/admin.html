@@ -434,6 +434,15 @@ function generateDummyTournament(){
         return 10+(Math.abs(hash)%51);
       })
     );
+    // Demo PERFECT is an independent highlight on a randomly selected scoring dot.
+    // It does not depend on 3–0 or any other score. Stable per match after generation.
+    selection.momentumPerfect=selection.momentumRounds.map((events,roundIndex)=>{
+      const flags=events.map(()=>false);
+      if(!events.length)return flags;
+      const seed=(i*17+roundIndex*11+events.length*7)%13;
+      if(seed%3===0)flags[(i*7+roundIndex*3+seed)%events.length]=true;
+      return flags;
+    });
     try{localStorage.setItem('tekken-selection-'+id,JSON.stringify(selection));dummyKeys.push(id)}catch(e){}
   }
   dummyActive=true;$('clearDummy').hidden=false;activeTab='Overview';render();
