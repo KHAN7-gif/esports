@@ -76,7 +76,7 @@ function renderRoundStats(){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  const left=25,right=975,width=1000,top=22,bottom=182,mid=102;
  svg.setAttribute('viewBox','0 0 1000 210');svg.setAttribute('role','img');
- svg.setAttribute('aria-label','Momentum setiap round berdasarkan urutan mata yang direkodkan');
+ svg.setAttribute('aria-label','Graf momentum bagi '+(data.players?.[0]||'Player 1')+' dan '+(data.players?.[1]||'Player 2'));
  const tag=(name,attrs,parent=svg)=>{const node=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));parent.append(node);return node};
  tag('line',{x1:left,y1:mid,x2:right,y2:mid,stroke:'#454545','stroke-width':2,'stroke-dasharray':'7 9'});
  let recorded=0;
@@ -98,12 +98,19 @@ function renderRoundStats(){
    const t=tag('title',{},dot);t.textContent=(p.side===0?data.players?.[0]:data.players?.[1])||'Player';
   }
  }
- wrapper.append(svg);
- const caption=document.createElement('p');
- caption.textContent=recorded
-  ?('Magenta: '+(data.players?.[0]||'Player 1')+' · Biru: '+(data.players?.[1]||'Player 2')+(simulatedRounds?' · SIMULASI daripada skor round (bukan urutan sebenar)':' · Urutan mata direkodkan'))
-  :'Belum ada skor round atau urutan mata untuk dipaparkan.';
- wrapper.append(caption);
+ // Keep both player names inside the dark panel without covering the plotted rounds.
+ const chartRow=document.createElement('div');chartRow.className='momentum-chart-row';
+ const names=document.createElement('div');names.className='momentum-player-labels';
+ [['momentum-player-top',0],['momentum-player-bottom',1]].forEach(([className,index])=>{
+  const item=document.createElement('div');item.className='momentum-player-label '+className;
+  const dot=document.createElement('span');dot.className='momentum-player-dot';dot.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.className='momentum-player-name';label.textContent=data.players?.[index]||'Player '+(index+1);
+  label.title=label.textContent;item.append(dot,label);names.append(item);
+ });
+ chartRow.append(names,svg);wrapper.append(chartRow);
+ const caption=document.createElement('p');caption.className='momentum-graph-note';
+ caption.textContent=simulatedRounds?'SIMULASI daripada skor round — bukan urutan mata sebenar.':recorded?'':'Belum ada mata direkodkan.';
+ if(caption.textContent)wrapper.append(caption);
  if(admin){
   const editor=document.createElement('div');editor.className='momentum-editor';
   const help=document.createElement('p');help.textContent='Admin · rekod pemenang setiap mata mengikut urutan untuk membina graf seperti lakaran.';editor.append(help);
