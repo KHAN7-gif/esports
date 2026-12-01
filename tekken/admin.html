@@ -21,7 +21,13 @@
 .player-editor-field input{width:100%;color:#17243b;background:#f7f9fc;border:1px solid #cbd5e1;border-radius:7px;padding:10px}
 .player-editor-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .player-editor-actions button{padding:10px 14px;border-radius:7px;cursor:pointer}
-</style><style>.player-editor .player-flag-select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:#f7f9fc;color:#17243b}.player-flag-preview{width:90px;height:56px;object-fit:contain;border:1px solid #e2e8f0;border-radius:5px;margin:8px 0}.player-flag-preview[hidden]{display:none}</style></head><body class="admin-portal"><header><div><h1>TEKKEN 8 <span style="color:#ef4d78">/</span> BRACKET</h1><small>Double Elimination Tournament</small></div><div style="display:flex;align-items:center;gap:8px"><a class="portal-link" href="./">Paparan Awam</a><span class="pill" id="mode">ADMIN · LOCKED</span><button id="auth">Admin Login</button></div></header><section class="controls admin-only"><label>Players <select id="count"><option>8</option><option selected>16</option><option>32</option></select></label><label>Default Format <select id="format"><option value="2">BO3</option><option value="3">BO5</option></select></label><button id="reset">Reset scores</button><button id="demo">Demo results</button><button id="dummyTournament" class="dummy-tournament-btn" type="button">Dummy Tournament</button><button id="clearDummy" type="button" hidden>Reset Dummy</button><span id="summary" class="muted"></span></section><details class="names"><summary>Edit nama peserta (satu nama setiap baris)</summary><textarea id="names"></textarea><p><button id="apply">Apply players</button></p></details><p class="notice admin-only">Admin: double-click tajuk setiap round untuk edit BO3 / BO5 serta tarikh dan masa. Klik skor akhir untuk pilih 0–3, atau skor R1/R2/R3 (dan R4/R5 bagi BO5) untuk pilih 0–3 bagi setiap pemain. Jumlah kemenangan round dikira automatik; pemenang mara selepas mencapai BO3 (2) atau BO5 (3). Skor yang berubah akan mengosongkan keputusan hiliran yang tidak lagi sepadan. Jika juara Losers menang Grand Final pertama, Grand Final Reset diaktifkan.</p><dialog id="loginDialog"><h2 style="margin:0">Admin Login</h2><p class="muted">Mod demo setempat: ini bukan sistem log masuk selamat untuk laman awam.</p><input id="pass" type="password" placeholder="Demo password"><div class="auth-actions"><button id="cancelLogin">Batal</button><button id="confirmLogin">Masuk Admin</button></div><p id="loginError" style="color:#ff8b9a"></p></dialog><nav class="tabs" id="tabs" aria-label="Tournament sections"></nav><section id="tab-content"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · ADMIN PORTAL · White Edition · Browser-local demo</footer><script>window.TEKKEN_ADMIN_PAGE=true;</script><script>
+</style><style>.player-editor .player-flag-select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;background:#f7f9fc;color:#17243b}.player-flag-preview{width:90px;height:56px;object-fit:contain;border:1px solid #e2e8f0;border-radius:5px;margin:8px 0}.player-flag-preview[hidden]{display:none}</style><style>
+.unified-player-identity{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;vertical-align:middle;min-width:0}
+.unified-player-identity .identity-flag{width:25px;height:17px;object-fit:contain;flex-shrink:0}
+.unified-player-identity .identity-team{width:23px;height:23px;object-fit:contain;flex-shrink:0}
+.unified-player-identity>span{font-weight:700;overflow-wrap:anywhere}
+.unified-player-identity .identity-team-label{font-size:10px;color:#72829a;font-weight:500}
+</style></head><body class="admin-portal"><header><div><h1>TEKKEN 8 <span style="color:#ef4d78">/</span> BRACKET</h1><small>Double Elimination Tournament</small></div><div style="display:flex;align-items:center;gap:8px"><a class="portal-link" href="./">Paparan Awam</a><span class="pill" id="mode">ADMIN · LOCKED</span><button id="auth">Admin Login</button></div></header><section class="controls admin-only"><label>Players <select id="count"><option>8</option><option selected>16</option><option>32</option></select></label><label>Default Format <select id="format"><option value="2">BO3</option><option value="3">BO5</option></select></label><button id="reset">Reset scores</button><button id="demo">Demo results</button><button id="dummyTournament" class="dummy-tournament-btn" type="button">Dummy Tournament</button><button id="clearDummy" type="button" hidden>Reset Dummy</button><span id="summary" class="muted"></span></section><details class="names"><summary>Edit nama peserta (satu nama setiap baris)</summary><textarea id="names"></textarea><p><button id="apply">Apply players</button></p></details><p class="notice admin-only">Admin: double-click tajuk setiap round untuk edit BO3 / BO5 serta tarikh dan masa. Klik skor akhir untuk pilih 0–3, atau skor R1/R2/R3 (dan R4/R5 bagi BO5) untuk pilih 0–3 bagi setiap pemain. Jumlah kemenangan round dikira automatik; pemenang mara selepas mencapai BO3 (2) atau BO5 (3). Skor yang berubah akan mengosongkan keputusan hiliran yang tidak lagi sepadan. Jika juara Losers menang Grand Final pertama, Grand Final Reset diaktifkan.</p><dialog id="loginDialog"><h2 style="margin:0">Admin Login</h2><p class="muted">Mod demo setempat: ini bukan sistem log masuk selamat untuk laman awam.</p><input id="pass" type="password" placeholder="Demo password"><div class="auth-actions"><button id="cancelLogin">Batal</button><button id="confirmLogin">Masuk Admin</button></div><p id="loginError" style="color:#ff8b9a"></p></dialog><nav class="tabs" id="tabs" aria-label="Tournament sections"></nav><section id="tab-content"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · ADMIN PORTAL · White Edition · Browser-local demo</footer><script>window.TEKKEN_ADMIN_PAGE=true;</script><script>
 let dummyActive=false,dummyKeys=[];let activeTab='Brackets';let n=16,need=2,matches={},rounds={},scores={},names=[],roundSettings={},admin=false;let liveMatches={},collapsedMatches={},playerPhotos={},playerProfiles={},expandedMatches={};const DEMO_PASSWORD='Admin@777';const $=id=>document.getElementById(id);
 function init(){n=+$('count').value;need=+$('format').value;names=Array.from({length:n},(_,i)=>names[i]||`Player ${i+1}`);$('names').value=names.join('\n');scores={};roundSettings={};build();render()}
 function make(id,sourceA,sourceB){matches[id]={id,sourceA,sourceB};return id}
@@ -34,7 +40,18 @@ function setting(key){return roundSettings[key]||(roundSettings[key]={need,datet
 function formatDateTime(value){if(!value)return 'Tarikh & masa: belum ditetapkan';let date=new Date(value);return isNaN(date)?'Tarikh & masa: belum ditetapkan':new Intl.DateTimeFormat('ms-MY',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(date)}
 function recompute(){const resolved={};for(let key of [...rounds.w.flat(),...rounds.l.flat(),'GF-1','GF-RESET']){let m=matches[key];let get=s=>s.seed!==undefined?names[s.seed]:(s.type==='fromA'?resolved[s.id]?.a:s.type==='fromB'?resolved[s.id]?.b:s.type==='lose'?resolved[s.id]?.loser:resolved[s.id]?.winner);let a=get(m.sourceA),b=get(m.sourceB);if(key==='GF-RESET'&&resolved['GF-1']?.winner!==resolved['GF-1']?.b){a=null;b=null}let old=scores[key],valid=old&&old.aName===a&&old.bName===b&&a&&b;let s=valid?old:null;if(!valid)delete scores[key];if(s&&Array.isArray(s.sets)&&s.sets.some(r=>r.a!==null&&r.b!==null)){let av=0,bv=0;for(let r of s.sets.slice(0,setting(roundKey(key)).need*2-1)){if(r.a==null||r.b==null||!Number.isInteger(Number(r.a))||!Number.isInteger(Number(r.b))||Math.max(Number(r.a),Number(r.b))!==3||Math.min(Number(r.a),Number(r.b))<0||Math.min(Number(r.a),Number(r.b))>2)continue;if(Number(r.a)>Number(r.b))av++;else bv++}s.a=av;s.b=bv}let required=setting(roundKey(key)).need;let win=s&&(s.a===required&&s.b<required?a:s.b===required&&s.a<required?b:null);resolved[key]={a,b,winner:win,loser:win?(win===a?b:a):null,score:s}}return resolved}
 function editOnDouble(element,callback){element.classList.add('editable');element.title='Double-click / double-tap untuk edit';element.addEventListener('dblclick',e=>{if(!admin)return;e.stopPropagation();callback()});let lastTap=0;element.addEventListener('touchend',e=>{if(!admin)return;let now=Date.now();if(now-lastTap<350){e.preventDefault();callback()}lastTap=now},{passive:false})}
-function playerAvatar(name){let img=el('img','player-avatar');img.alt='Foto '+name;img.loading='lazy';let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#263956"/><circle cx="32" cy="24" r="12" fill="#8ba6d4"/><path d="M9 64c1-19 10-28 23-28s22 9 23 28" fill="#8ba6d4"/></svg>';img.src=playerPhotos[name]||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);img.onerror=()=>{img.onerror=null;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};if(admin){img.title='Double-click untuk ubah URL gambar pemain';editOnDouble(img,()=>{let url=prompt('URL gambar pemain '+name,playerPhotos[name]||'');if(url!==null){url=url.trim();if(url&&!/^https:\/\//i.test(url)){alert('Sila gunakan URL gambar https://');return}if(url)playerPhotos[name]=url;else delete playerPhotos[name];render()}})}return img}
+function displayPlayerName(name){return name?(playerProfiles[name]?.ign?.trim()||name):'TBD'}
+function playerIdentityBadge(name){
+ const wrap=el('span','unified-player-identity');
+ if(!name)return wrap;
+ const profile=playerProfiles[name]||{};
+ if(profile.flagSvg){const flag=el('img','identity-flag');flag.src=profile.flagSvg;flag.alt=profile.flagName||'Bendera';flag.onerror=()=>flag.remove();wrap.append(flag)}
+ if(profile.teamLogo){const logo=el('img','identity-team');logo.src=resolvePlayerImage(profile.teamLogo);logo.alt=profile.teamName||'Team';logo.onerror=()=>logo.remove();wrap.append(logo)}
+ wrap.append(el('span','',displayPlayerName(name)));
+ if(profile.teamName){const team=el('small','identity-team-label',profile.teamName);wrap.append(team)}
+ return wrap;
+}
+function playerAvatar(name){let img=el('img','player-avatar');img.alt='Foto '+name;img.loading='lazy';let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#263956"/><circle cx="32" cy="24" r="12" fill="#8ba6d4"/><path d="M9 64c1-19 10-28 23-28s22 9 23 28" fill="#8ba6d4"/></svg>';img.src=resolvePlayerImage(playerProfiles[name]?.image||playerPhotos[name]||'')||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);img.onerror=()=>{img.onerror=null;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};if(admin){img.title='Double-click untuk ubah URL gambar pemain';editOnDouble(img,()=>{let url=prompt('URL gambar pemain '+name,playerPhotos[name]||'');if(url!==null){url=url.trim();if(url&&!/^https:\/\//i.test(url)){alert('Sila gunakan URL gambar https://');return}if(url)playerPhotos[name]=url;else delete playerPhotos[name];render()}})}return img}
 function changeName(oldName,newName){newName=newName.trim();if(!newName||newName===oldName)return;let idx=names.indexOf(oldName);if(idx>=0){names[idx]=newName;if(playerPhotos[oldName]){playerPhotos[newName]=playerPhotos[oldName];delete playerPhotos[oldName]}if(playerProfiles[oldName]){playerProfiles[newName]=playerProfiles[oldName];delete playerProfiles[oldName]}scores={};$('names').value=names.join('\n');render()}}
 function inlineName(element,oldName){let field=el('input','inline-editor');field.value=oldName;element.replaceWith(field);field.focus();field.select();const save=()=>changeName(oldName,field.value);field.addEventListener('blur',save,{once:true});field.addEventListener('keydown',e=>{if(e.key==='Enter')field.blur();if(e.key==='Escape')render()})}
 function toggleAdmin(on){admin=on;document.body.classList.toggle('admin',on);$('mode').textContent=on?'ADMIN · EDIT MODE':'PUBLIC VIEW';$('auth').textContent=on?'Log out':'Admin Login';render()}
@@ -71,7 +88,7 @@ if(admin){
  controlsLive.append(el('span','bracket-live','● LIVE'));
 }
 head.append(controlsLive);m.append(head);
-['a','b'].forEach(side=>{let name=st[side],row=el('div','bracket-player'+(st.winner===name&&name?' winner':st.loser===name&&name?' lose':''));let identity=el('div','player-identity');if(name)identity.append(playerAvatar(name));else identity.append(el('span','player-avatar avatar-empty','?'));let label=el('span','score-name',name?(playerProfiles[name]?.ign?.trim()||name):'TBD');if(admin&&name)editOnDouble(label,()=>inlineName(label,name));identity.append(label);row.append(identity);let value=st.score?.[side];let score=el('button','bracket-final',value===null||value===undefined?'–':String(value));score.disabled=!admin||!st.a||!st.b;score.title=admin?'Klik untuk ubah keputusan akhir':'Keputusan akhir';score.addEventListener('click',()=>openScorePicker(id,side,'final'));row.append(score);m.append(row)});stack.append(m)});
+['a','b'].forEach(side=>{let name=st[side],row=el('div','bracket-player'+(st.winner===name&&name?' winner':st.loser===name&&name?' lose':''));let identity=el('div','player-identity');if(name)identity.append(playerAvatar(name));else identity.append(el('span','player-avatar avatar-empty','?'));let label=el('span','score-name');label.append(name?playerIdentityBadge(name):document.createTextNode('TBD'));if(admin&&name)editOnDouble(label,()=>inlineName(label,name));identity.append(label);row.append(identity);let value=st.score?.[side];let score=el('button','bracket-final',value===null||value===undefined?'–':String(value));score.disabled=!admin||!st.a||!st.b;score.title=admin?'Klik untuk ubah keputusan akhir':'Keputusan akhir';score.addEventListener('click',()=>openScorePicker(id,side,'final'));row.append(score);m.append(row)});stack.append(m)});
 col.append(stack);root.append(col)})}$('summary').textContent=`${n} players • ${Object.values(state).filter(x=>x.winner).length} completed matches`;renderTabContent(state);if(window.TekkenSync)window.TekkenSync.save()}
 
 
@@ -151,7 +168,7 @@ function renderStatsSubtabs(panel,state,openMatch){
    }).sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.name.localeCompare(b.name));
    const holder=el('div','standings-scroll'),table=el('table','dash-table'),head=el('tr');
    ['Player','Matches','Wins','Losses','Sets W','Sets L'].forEach(x=>head.append(el('th','',x)));table.append(head);
-   rows.forEach(p=>{const tr=el('tr');[p.name,p.wins+p.losses,p.wins,p.losses,p.setsW,p.setsL].forEach(x=>tr.append(el('td','',String(x))));table.append(tr)});holder.append(table);view.append(holder);
+   rows.forEach(p=>{const tr=el('tr');[displayPlayerName(p.name),p.wins+p.losses,p.wins,p.losses,p.setsW,p.setsL].forEach(x=>tr.append(el('td','',String(x))));table.append(tr)});holder.append(table);view.append(holder);
    return;
   }
   const isPerfect=statsSubtab==='PERFECT',rank=[...profiles.values()].sort((a,b)=>isPerfect?(b.perfect-a.perfect||b.perfectMatches.size-a.perfectMatches.size||a.name.localeCompare(b.name)):(b.seconds-a.seconds||b.played-a.played||a.name.localeCompare(b.name)));
@@ -162,17 +179,17 @@ function renderStatsSubtabs(panel,state,openMatch){
   const list=el('div','stats-leader-list');view.append(list);
   function renderList(){
    list.replaceChildren();const query=search.value.trim().toLowerCase();
-   const visible=rank.filter(p=>p.name.toLowerCase().includes(query));
+   const visible=rank.filter(p=>(p.name+' '+displayPlayerName(p.name)+' '+(playerProfiles[p.name]?.teamName||'')).toLowerCase().includes(query));
    if(!visible.length){list.append(el('p','empty-state','Tiada pemain ditemui.'));return}
    for(const p of visible){
     const num=rank.indexOf(p)+1,primary=isPerfect?String(p.perfect):clock(p.seconds),ratio=(isPerfect?p.perfect:p.seconds)/Math.max(leading,1)*100;
     const row=el('div','stats-leader-row');
     const rankCell=el('strong','stats-leader-rank',String(num).padStart(2,'0'));row.append(rankCell);
-    const avatar=playerPhotos[p.name];
+    const avatar=resolvePlayerImage(playerProfiles[p.name]?.image||playerPhotos[p.name]||'');
     if(avatar){const img=el('img','stats-leader-photo');img.src=avatar;img.alt=p.name;img.loading='lazy';row.append(img)}
     else row.append(el('span','stats-leader-photo stats-leader-fallback',(p.name||'?').slice(0,1).toUpperCase()));
     const body=el('div','stats-leader-body');
-    body.append(el('strong','',p.name));
+    body.append(playerIdentityBadge(p.name));
     body.append(el('small','',isPerfect?p.perfectMatches.size+' match dengan PERFECT':p.played+' match · Mata dimenangi '+clock(p.wonSeconds)));
     const bar=el('div','stats-leader-bar');const fill=el('span','');fill.style.width=ratio+'%';bar.append(fill);body.append(bar);row.append(body);
     const value=el('strong','stats-leader-value',primary);row.append(value);
@@ -218,16 +235,16 @@ function renderTabContent(state){
  if(activeTab==='Overview'){
   let recent=completed.slice(-5).reverse();panel.append(el('h3','','Recent results'));
   if(!recent.length)panel.append(el('p','empty-state','Belum ada keputusan perlawanan.'));
-  recent.forEach(m=>{let row=el('button','dash-match',m.winner+'  ·  '+m.id+'  ·  '+m.score.a+'–'+m.score.b);row.addEventListener('click',()=>more(m.id));panel.append(row)});
+  recent.forEach(m=>{let row=el('button','dash-match',displayPlayerName(m.winner)+'  ·  '+m.id+'  ·  '+m.score.a+'–'+m.score.b);row.addEventListener('click',()=>more(m.id));panel.append(row)});
   panel.append(el('p','panel-hint','Lihat carta penuh di tab Brackets.'));
  }else if(activeTab==='Matches'){
   let filter=el('select','dash-filter');['All Matches','Completed','Pending'].forEach(x=>{let opt=el('option','',x);opt.value=x;filter.append(opt)});panel.append(filter);let list=el('div','dash-list');panel.append(list);
-  const draw=()=>{list.replaceChildren();all.filter(m=>filter.value==='Completed'?!!m.winner:filter.value==='Pending'?!m.winner:true).forEach(m=>{let row=el('button','dash-match');row.append(el('small','',m.id+' · '+(m.winner?'FULL TIME':liveMatches[m.id]?'LIVE':'PREVIEW')));row.append(el('strong','', (m.a||'TBD')+'  '+(m.score?.a??'–')+' : '+(m.score?.b??'–')+'  '+(m.b||'TBD')));row.addEventListener('click',()=>more(m.id));list.append(row)});if(!list.children.length)list.append(el('p','empty-state','Tiada perlawanan untuk penapis ini.'))};filter.addEventListener('change',draw);draw();
+  const draw=()=>{list.replaceChildren();all.filter(m=>filter.value==='Completed'?!!m.winner:filter.value==='Pending'?!m.winner:true).forEach(m=>{let row=el('button','dash-match');row.append(el('small','',m.id+' · '+(m.winner?'FULL TIME':liveMatches[m.id]?'LIVE':'PREVIEW')));row.append(el('strong','', displayPlayerName(m.a)+'  '+(m.score?.a??'–')+' : '+(m.score?.b??'–')+'  '+displayPlayerName(m.b)));row.addEventListener('click',()=>more(m.id));list.append(row)});if(!list.children.length)list.append(el('p','empty-state','Tiada perlawanan untuk penapis ini.'))};filter.addEventListener('change',draw);draw();
  }else{
   const standings=names.map(name=>{let played=0,w=0,l=0,roundsWon=0,roundsLost=0;completed.forEach(m=>{if(m.a!==name&&m.b!==name)return;played++;if(m.winner===name)w++;else l++;const first=m.a===name;roundsWon+=first?m.score.a:m.score.b;roundsLost+=first?m.score.b:m.score.a});return{name,played,w,l,roundsWon,roundsLost}}).sort((a,b)=>b.w-a.w||a.l-b.l||b.roundsWon-a.roundsWon||a.name.localeCompare(b.name));
   if(activeTab==='Standings')panel.append(el('p','panel-hint','Kedudukan sementara berdasarkan kemenangan dan kekalahan perlawanan.'));
   else panel.append(el('p','panel-hint','Statistik pemain dikira daripada keputusan perlawanan yang telah lengkap.'));
-  let holder=el('div','standings-scroll'),table=el('table','dash-table'),thead=el('tr');(activeTab==='Standings'?['#','Player','P','W','L']:['Player','Matches','Wins','Losses','Sets W','Sets L']).forEach(t=>thead.append(el('th','',t)));table.append(thead);standings.forEach((p,i)=>{let tr=el('tr');let cols=activeTab==='Standings'?[i+1,p.name,p.played,p.w,p.l]:[p.name,p.played,p.w,p.l,p.roundsWon,p.roundsLost];cols.forEach(v=>tr.append(el('td','',String(v))));table.append(tr)});holder.append(table);panel.append(holder)
+  let holder=el('div','standings-scroll'),table=el('table','dash-table'),thead=el('tr');(activeTab==='Standings'?['#','Player','P','W','L']:['Player','Matches','Wins','Losses','Sets W','Sets L']).forEach(t=>thead.append(el('th','',t)));table.append(thead);standings.forEach((p,i)=>{let tr=el('tr');let cols=activeTab==='Standings'?[i+1,displayPlayerName(p.name),p.played,p.w,p.l]:[displayPlayerName(p.name),p.played,p.w,p.l,p.roundsWon,p.roundsLost];cols.forEach(v=>tr.append(el('td','',String(v))));table.append(tr)});holder.append(table);panel.append(holder)
  }
 }
 
@@ -297,7 +314,7 @@ function editPlayerProfile(name,onSaved){
   playerProfiles[name]=next;
   if(next.image)playerPhotos[name]=resolvePlayerImage(next.image);
   else delete playerPhotos[name];
-  overlay.remove();render();onSaved?.();
+  overlay.remove();render();
  };
  overlay.append(form);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});document.body.append(overlay);
 }
@@ -354,7 +371,7 @@ function renderPlayersTab(panel,state,openMatch){
   }
   function draw(){
     list.replaceChildren();
-    let rows=profiles.filter(p=>p.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+    let rows=profiles.filter(p=>(p.name+' '+displayPlayerName(p.name)+' '+(playerProfiles[p.name]?.teamName||'')).toLowerCase().includes(search.value.trim().toLowerCase()));
     if(sort.value==='wins')rows.sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.seed-b.seed);
     else if(sort.value==='name')rows.sort((a,b)=>a.name.localeCompare(b.name));
     else rows.sort((a,b)=>a.seed-b.seed);
@@ -363,7 +380,7 @@ function renderPlayersTab(panel,state,openMatch){
       const row=el('button','player-list-item'+(chosen===p.name?' selected':''));
       row.type='button';
       row.append(playerPic(p.name));
-      const label=el('div','player-list-meta');const profile=playerProfiles[p.name]||{};label.append(el('strong','',profile.ign||p.name));
+      const label=el('div','player-list-meta');const profile=playerProfiles[p.name]||{};label.append(playerIdentityBadge(p.name));
       label.append(el('small','',p.played+' dimainkan · '+p.wins+' W · '+p.losses+' L'));row.append(label);
       row.append(el('span','player-list-rate',p.winrate+'%'));
       row.addEventListener('click',()=>showPlayer(p));list.append(row);
@@ -408,14 +425,14 @@ function renderPlayersTab(panel,state,openMatch){
       detail.append(section);
     }
     showSelections('Character digunakan (pilihan)',p.chars,tournamentCatalogs.Character||{});
-    showSelections('Map / Stage (pilihan)',p.maps,tournamentCatalogs.Map||{});
+    showSelections('Stage (pilihan)',p.maps,tournamentCatalogs.Map||{});
     const section=el('div','player-profile-section');section.append(el('h4','','Sejarah perlawanan'));
     if(!p.history.length)section.append(el('p','empty-state','Belum ada perlawanan untuk pemain ini.'));
     else{
       [...p.history].reverse().forEach(m=>{
         const row=el('button','player-history-item');row.type='button';
         const opponent=m.a===p.name?m.b:m.a;
-        const stage=el('span','',m.id+' · vs '+opponent);
+        const stage=el('span','',m.id+' · vs '+displayPlayerName(opponent));
         const status=m.winner?(m.winner===p.name?'WIN':'LOSS'):'PENDING';
         const badge=el('span','player-history-status '+status.toLowerCase(),status);
         const result=el('strong','',m.score?((m.a===p.name?m.score.a:m.score.b)??'–')+' : '+((m.a===p.name?m.score.b:m.score.a)??'–'):'– : –');
