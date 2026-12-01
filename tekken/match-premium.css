@@ -107,3 +107,17 @@ body{background:#fff!important;color:#172235!important}
 .momentum-action.blue{border-color:#b9cce6!important;color:#29528a!important}
 .momentum-action:hover{background:#eef3f9!important}
 @media(max-width:540px){.round-momentum-detailed{padding:9px 5px}.round-momentum-detailed svg{min-height:102px;max-height:150px}.momentum-action{padding:7px!important;font-size:10px!important}}
+
+
+/* Reference design: black background and vivid pink/blue Round Momentum. */
+.round-momentum.round-momentum-detailed{background:#101010!important;border:1px solid #333!important;border-radius:14px!important;padding:17px 15px 14px!important;box-shadow:none!important}
+.round-momentum.round-momentum-detailed>strong{color:#f5f5f5!important;font-weight:800!important;font-size:14px!important;letter-spacing:.02em!important}
+.round-momentum.round-momentum-detailed svg{min-height:160px!important;max-height:300px!important;height:auto!important;aspect-ratio:1000/210!important}
+.round-momentum.round-momentum-detailed>p{color:#b4b4b4!important;font-size:11px!important}
+.round-momentum .momentum-editor{border-top:1px solid #393939!important}
+.round-momentum .momentum-editor>p,.round-momentum .momentum-edit-round>strong{color:#d2d2d2!important}
+.round-momentum .momentum-action{background:#252525!important;color:#f1f1f1!important;border-color:#555!important}
+.round-momentum .momentum-action.pink{color:#ff73af!important;border-color:#864262!important}
+.round-momentum .momentum-action.blue{color:#93b9ff!important;border-color:#4c6791!important}
+.round-momentum .momentum-action:hover{background:#343434!important}
+@media(max-width:540px){.round-momentum.round-momentum-detailed{padding:12px 8px!important}.round-momentum.round-momentum-detailed svg{min-height:110px!important}}
