@@ -187,3 +187,18 @@ body{background:#fff!important;color:#172235!important}
  .fighter-stage-layout > .roster-player-group,.fighter-stage-layout > .stage-card{padding:8px!important}
 }
 @media(prefers-reduced-motion:reduce){.fighter-stage-layout .selection-slot,.fighter-stage-layout .stage-slot{transition:none!important}}
+
+
+/* Round Momentum occupies precisely the R1–R3 / R1–R5 score columns.
+   The player-name column and final-score column remain outside the chart. */
+.round-stats{display:grid!important;grid-template-columns:minmax(105px,1fr) repeat(var(--rounds),minmax(35px,1fr)) 45px!important;gap:5px!important;margin:10px 0 14px!important;min-width:0}
+.round-stats>.round-momentum-aligned{grid-column:2 / span var(--rounds);min-width:0;width:100%;margin:0!important}
+.round-stats .round-momentum-aligned>strong{font-size:12px!important}
+.round-stats .round-momentum-aligned svg{width:100%!important;max-width:100%!important;min-height:105px!important;height:auto!important;max-height:230px!important;aspect-ratio:1000/210!important}
+@media(max-width:600px){
+ .round-stats{grid-template-columns:minmax(78px,1fr) repeat(var(--rounds),minmax(30px,1fr)) 38px!important;gap:4px!important}
+ .round-stats>.round-momentum-aligned{padding:10px 5px!important}
+ .round-stats .round-momentum-aligned svg{min-height:80px!important;max-height:140px!important}
+ .round-stats .round-momentum-aligned>strong{font-size:10px!important}
+ .round-stats .round-momentum-aligned>p{font-size:9px!important}
+}
