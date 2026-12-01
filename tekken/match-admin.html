@@ -9,7 +9,7 @@
 .selection-slot .slot-name{font-size:10px;line-height:1.15;word-break:break-word;min-height:24px;display:flex;align-items:center;justify-content:center;text-align:center}
 .selection-slot .admin-chip{font-size:10px;line-height:1.1;padding:5px 4px;min-height:26px;max-width:100%;white-space:nowrap}
 @media(max-width:530px){.selection-list{gap:3px}.selection-slot{padding:5px 2px;gap:4px}.selection-slot .character-art{width:34px;height:40px}.selection-slot .slot-heading{font-size:8px}.selection-slot .slot-name{font-size:9px;min-height:24px}.selection-slot .admin-chip{font-size:9px;padding:4px 2px}}
-</style><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="match-premium.css?v=21"><link rel="stylesheet" href="portal-layout.css?v=1"></head><body class="admin-match-page"><div class="top"><strong>TEKKEN 8 / ADMIN MATCH DETAIL</strong><a href="admin.html">Admin Bracket</a></div><main class="modal">
+</style><link rel="stylesheet" href="white-theme.css?v=2"><link rel="stylesheet" href="match-premium.css?v=21"><link rel="stylesheet" href="portal-layout.css?v=1"><style>.momentum-save-reset{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}.momentum-save-reset button{padding:11px 24px;border-radius:7px;font-weight:800;cursor:pointer}.momentum-save-btn{background:#18875b;color:white;border:1px solid #18875b}.momentum-reset-btn{background:#fff;color:#c92045;border:1px solid #c92045}@media(max-width:600px){.momentum-save-reset button{flex:1}}</style></head><body class="admin-match-page"><div class="top"><strong>TEKKEN 8 / ADMIN MATCH DETAIL</strong><a href="admin.html">Admin Bracket</a></div><main class="modal">
 <div class="modal-head"><div><div class="eyebrow">TEKKEN 8 TOURNAMENT</div><h1>Match details</h1></div><button class="icon-button" onclick="location.href='admin.html'" title="Kembali">×</button></div>
 <section class="match-card"><div class="overline" id="matchID">MATCH RESULT</div><div class="main-score" id="bigScore">– : –</div><div class="status" id="status">PREVIEW</div>
 <div class="versus"><div class="fighter"><img id="photo0" class="portrait" alt="Player 1"><div class="side">PLAYER 1</div><h2 id="name0">TBD</h2></div><div class="fighter"><img id="photo1" class="portrait" alt="Player 2"><div class="side">PLAYER 2</div><h2 id="name1">TBD</h2></div></div>
@@ -309,6 +309,10 @@ function renderRoundStats(){
    }
    editor.append(row);
   }
+  const actions=document.createElement('div');actions.className='momentum-save-reset';
+  const save=document.createElement('button');save.textContent='SAVE';save.className='momentum-save-btn';save.onclick=()=>{if(saveMomentumMatch())alert('Keputusan berjaya disimpan.')};
+  const reset=document.createElement('button');reset.textContent='RESET';reset.className='momentum-reset-btn';reset.onclick=resetMomentumMatch;
+  actions.append(save,reset);editor.append(actions);
   wrapper.append(editor);
  }
  root.append(wrapper);
@@ -409,6 +413,24 @@ function saveMomentumMatch(){
   if(!store())return false;
  }catch(error){alert('Gagal menyimpan keputusan dalam pelayar.');return false}
  data.score={...next};apply();return true;
+}
+function resetMomentumMatch(){
+ if(!data||!confirm('Reset semua mata, masa, PERFECT dan keputusan bagi perlawanan '+data.id+'? Tindakan ini tidak boleh dibatalkan.'))return;
+ const stateKey='tekken-tournament-state-v1';let state;
+ try{state=JSON.parse(localStorage.getItem(stateKey)||'null')}catch(e){}
+ if(!state?.scores||!state?.roundSettings){alert('Data kejohanan tidak ditemui.');return}
+ const old=state.scores[data.id];
+ if(old&&(old.aName!==data.players[0]||old.bName!==data.players[1])){alert('Nama pemain telah berubah. Buka semula perlawanan.');return}
+ const count=data.format==='BO5'?5:3;
+ const empty={aName:data.players[0],bName:data.players[1],a:null,b:null,sets:Array.from({length:count},()=>({a:null,b:null}))};
+ const nextSelections={...selections};
+ for(const k of ['momentumRounds','momentumSeconds','momentumPerfect','momentumEditedRounds'])delete nextSelections[k];
+ try{
+  localStorage.setItem(key,JSON.stringify(nextSelections));
+  state.scores[data.id]=empty;state.updatedAt=new Date().toISOString();
+  localStorage.setItem(stateKey,JSON.stringify(state));
+ }catch(e){alert('Reset gagal disimpan.');return}
+ selections=nextSelections;data.score=empty;apply();alert('RESET berjaya.');
 }
 function choose(field){if(!admin)return;const isMap=field.startsWith('stage');const choices=isMap?stages:characters;let back=document.createElement('div');back.className='chooser-backdrop';let panel=document.createElement('div');panel.className='chooser';let h=document.createElement('h3');h.textContent=isMap?'Pilih Map / Stage '+field.replace('stage',''):'Pilih Character '+field.split('_')[1]+' · '+data.players[field.startsWith('char0')?0:1];panel.append(h);let search=document.createElement('input');search.placeholder='Cari pilihan…';panel.append(search);let items=document.createElement('div');items.className='choices';panel.append(items);
 function draw(){items.replaceChildren();choices.filter(v=>v.toLowerCase().includes(search.value.toLowerCase())).forEach(v=>{let button=document.createElement('button');button.textContent=v;button.className=selections[field]===v?'selected':'';button.addEventListener('click',()=>{if(selections[field]!==v)delete selections[field+'Image'];selections[field]=v;store();back.remove();apply()});const catalog=(isMap?stageCatalog:characterCatalog)[v];if(catalog?.image){let thumb=document.createElement('img');thumb.src=catalog.image;thumb.alt='';thumb.loading='lazy';thumb.style.cssText='width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:8px';button.prepend(thumb)}items.append(button)})}search.addEventListener('input',draw);draw();
