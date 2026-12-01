@@ -356,3 +356,28 @@ body{background:#fff!important;color:#172235!important}
  .fighter-stage-layout .stage-list,.stage-card .stage-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .fighter-stage-layout .stage-slot .stage-banner{height:75px!important}
 }
+
+
+/* Admin round timing and manually selected PERFECT point */
+.momentum-editor .momentum-edit-round{display:flex;flex-wrap:wrap;align-items:center;gap:8px 9px;background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:11px;margin:10px 0}
+.momentum-editor .momentum-edit-round>strong{min-width:35px!important;font-size:13px;color:#f4f4f4!important}
+.momentum-duration-label{display:flex;gap:5px;align-items:center;flex-wrap:wrap;color:#d0d0d0;font-size:11px;font-weight:700}
+.momentum-duration-input,.momentum-point-entry input{width:66px;min-width:0;padding:7px;border:1px solid #515151;border-radius:6px;background:#111;color:#fff;font-size:13px;font-weight:750;text-align:center}
+.momentum-duration-input:focus-visible,.momentum-point-entry input:focus-visible,.momentum-perfect-choice select:focus-visible{outline:2px solid #f26ca9;outline-offset:2px}
+.momentum-point-editor{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0 2px;border-top:1px solid #383838}
+.momentum-point-editor>strong{flex-basis:100%;font-size:11px;color:#ddd}
+.momentum-point-entry{display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #404040;border-radius:8px;background:#242424;min-width:0}
+.momentum-point-entry span{font-size:10px;max-width:145px;overflow-wrap:anywhere;color:#f6a0ca}
+.momentum-point-entry.blue span{color:#9fc8ff}
+.momentum-point-entry input{width:52px;padding:6px 3px}
+.momentum-point-entry small{color:#b8b8b8;font-size:11px}
+.momentum-perfect-choice{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px 9px;background:#392e17;border:1px solid #8c7031;border-radius:8px;color:#ffe6a1;font-size:11px;font-weight:800}
+.momentum-perfect-choice select{max-width:220px;min-width:140px;padding:7px 8px;background:#191919;border:1px solid #a58233;border-radius:6px;color:#ffe5a3;font-size:12px}
+@media(max-width:600px){
+ .momentum-editor .momentum-edit-round{padding:9px;gap:7px}
+ .momentum-point-editor{gap:5px}
+ .momentum-point-entry{flex:1 1 130px}
+ .momentum-point-entry span{flex:1}
+ .momentum-perfect-choice{width:100%}
+ .momentum-perfect-choice select{width:100%;flex:1}
+}
