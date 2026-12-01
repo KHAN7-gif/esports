@@ -154,12 +154,32 @@ function renderRoundStats(){
  const caption=document.createElement('p');caption.className='momentum-graph-note';
  caption.textContent=recorded?(simulatedRounds?'Urutan titik disimulasi bagi round tanpa rekod. ':'')+(estimatedSeconds?'Masa setiap mata ialah data dummy (10–60 saat). ':'Masa mata direkodkan. ')+'PERFECT ditanda oleh Admin pada mata terpilih. Jumlah masa ialah gabungan semua mata.':'Belum ada mata direkodkan.';
  if(caption.textContent)wrapper.append(caption);
+ const ensureEditableRound=(roundIndex,events)=>{
+  // Materialize a simulated sequence only when the admin explicitly edits it.
+  if(!Array.isArray(selections.momentumRounds))selections.momentumRounds=[];
+  if(!Array.isArray(selections.momentumSeconds))selections.momentumSeconds=[];
+  if(!Array.isArray(selections.momentumPerfect))selections.momentumPerfect=[];
+  if(!Array.isArray(selections.momentumRounds[roundIndex])||!selections.momentumRounds[roundIndex].length)
+   selections.momentumRounds[roundIndex]=events.slice();
+  if(!Array.isArray(selections.momentumSeconds[roundIndex]))selections.momentumSeconds[roundIndex]=[];
+  selections.momentumRounds[roundIndex].forEach((side,j)=>{
+   const time=selections.momentumSeconds[roundIndex][j];
+   if(!Number.isInteger(time)||time<1||time>60)
+    selections.momentumSeconds[roundIndex][j]=durationFor(roundIndex,j,side);
+  });
+  if(!Array.isArray(selections.momentumPerfect[roundIndex]))selections.momentumPerfect[roundIndex]=[];
+ };
  if(admin){
   const editor=document.createElement('div');editor.className='momentum-editor';
-  const help=document.createElement('p');help.textContent='Admin · rekod pemenang setiap mata mengikut urutan untuk membina graf seperti lakaran.';editor.append(help);
+  const help=document.createElement('p');help.textContent='Admin · pilih pemain untuk setiap mata, masukkan tempoh 1–60 saat dan tandakan PERFECT pada mata pilihan.';editor.append(help);
   for(let i=0;i<count;i++){
    const row=document.createElement('div');row.className='momentum-edit-round';
    const lbl=document.createElement('strong');lbl.textContent='R'+(i+1);row.append(lbl);
+   const timeLabel=document.createElement('label');timeLabel.className='momentum-duration-label';
+   timeLabel.textContent='Masa mata baharu (saat)';
+   const inputTime=document.createElement('input');inputTime.type='number';inputTime.min='1';inputTime.max='60';inputTime.step='1';
+   inputTime.value='30';inputTime.className='momentum-duration-input';inputTime.setAttribute('aria-label','Masa mata baharu R'+(i+1));
+   timeLabel.append(inputTime);row.append(timeLabel);
    for(let side=0;side<2;side++){
     const btn=document.createElement('button');btn.type='button';btn.className=side===0?'momentum-action pink':'momentum-action blue';
     btn.textContent='+ '+(data.players?.[side]||'Player '+(side+1));
@@ -177,12 +197,50 @@ function renderRoundStats(){
      const pointIndex=selections.momentumRounds[i].length;
      if(!Array.isArray(selections.momentumSeconds))selections.momentumSeconds=[];
      if(!Array.isArray(selections.momentumSeconds[i]))selections.momentumSeconds[i]=[];
-     selections.momentumSeconds[i][pointIndex]=durationFor(i,pointIndex,side);
+     const seconds=Number(inputTime.value);
+     if(!Number.isInteger(seconds)||seconds<1||seconds>60){alert('Masukkan masa antara 1 hingga 60 saat.');return}
+     selections.momentumSeconds[i][pointIndex]=seconds;
      selections.momentumRounds[i].push(side);if(store())renderRoundStats()};
     row.append(btn);
    }
    const undo=document.createElement('button');undo.type='button';undo.textContent='Undo';undo.className='momentum-action';
-   undo.onclick=()=>{if(Array.isArray(selections.momentumRounds?.[i])){selections.momentumRounds[i].pop();if(Array.isArray(selections.momentumSeconds?.[i]))selections.momentumSeconds[i].pop();if(store())renderRoundStats()}};row.append(undo);
+   undo.onclick=()=>{if(Array.isArray(selections.momentumRounds?.[i])){selections.momentumRounds[i].pop();if(Array.isArray(selections.momentumSeconds?.[i]))selections.momentumSeconds[i].pop();if(Array.isArray(selections.momentumPerfect?.[i]))selections.momentumPerfect[i].pop();if(store())renderRoundStats()}};row.append(undo);
+   const existing=validatedMomentum(i);
+   const visibleEvents=existing.length?existing:simulatedPoints(i);
+   if(visibleEvents.length){
+    const editPoints=document.createElement('div');editPoints.className='momentum-point-editor';
+    const pointLabel=document.createElement('strong');pointLabel.textContent='Masa setiap mata';editPoints.append(pointLabel);
+    visibleEvents.forEach((side,j)=>{
+     const entry=document.createElement('label');entry.className='momentum-point-entry '+(side===0?'pink':'blue');
+     const name=document.createElement('span');name.textContent='Mata '+(j+1)+' · '+(data.players?.[side]||'Player '+(side+1));entry.append(name);
+     const seconds=document.createElement('input');seconds.type='number';seconds.min='1';seconds.max='60';seconds.step='1';
+     const recorded=selections.momentumSeconds?.[i]?.[j];
+     seconds.value=Number.isInteger(recorded)&&recorded>=1&&recorded<=60?recorded:durationFor(i,j,side);
+     seconds.setAttribute('aria-label','Saat mata '+(j+1)+' R'+(i+1));
+     seconds.addEventListener('change',()=>{
+      const v=Number(seconds.value);if(!Number.isInteger(v)||v<1||v>60){alert('Masa setiap mata mestilah 1 hingga 60 saat.');seconds.value=String(durationFor(i,j,side));return}
+      ensureEditableRound(i,visibleEvents);selections.momentumSeconds[i][j]=v;if(store())renderRoundStats();
+     });
+     entry.append(seconds);const unit=document.createElement('small');unit.textContent='s';entry.append(unit);editPoints.append(entry);
+    });
+    const perfectLabel=document.createElement('label');perfectLabel.className='momentum-perfect-choice';
+    const text=document.createElement('span');text.textContent='PERFECT Round · pilih mata';perfectLabel.append(text);
+    const select=document.createElement('select');select.setAttribute('aria-label','PERFECT R'+(i+1));
+    const none=document.createElement('option');none.value='';none.textContent='Tiada PERFECT';select.append(none);
+    visibleEvents.forEach((side,j)=>{
+     const option=document.createElement('option');option.value=String(j);
+     option.textContent='Mata '+(j+1)+' · '+(data.players?.[side]||'Player '+(side+1));select.append(option)
+    });
+    const marked=Array.isArray(selections.momentumPerfect?.[i])?selections.momentumPerfect[i].findIndex(v=>v===true):-1;
+    select.value=marked>=0&&marked<visibleEvents.length?String(marked):'';
+    select.addEventListener('change',()=>{
+     ensureEditableRound(i,visibleEvents);
+     selections.momentumPerfect[i]=visibleEvents.map((_,j)=>select.value!==''&&j===Number(select.value));
+     if(store())renderRoundStats();
+    });
+    perfectLabel.append(select);editPoints.append(perfectLabel);
+    row.append(editPoints);
+   }
    editor.append(row);
   }
   wrapper.append(editor);
