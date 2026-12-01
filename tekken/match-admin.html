@@ -34,6 +34,7 @@ function renderRoundStats(){
  const root=$('roundStats');if(!root||!data)return;root.replaceChildren();
  const count=data.format==='BO5'?5:3,sets=Array.isArray(data.score?.sets)?data.score.sets:[];
  root.style.setProperty('--rounds',count);
+ const scrollContent=root.closest('.round-scroll-content');if(scrollContent)scrollContent.dataset.rounds=String(count);
  const momentum=Array.isArray(selections.momentumRounds)?selections.momentumRounds:[];
  // Existing matches may have round totals but no recorded point order.
  // Render a clearly labelled synthetic path only; never persist or present it as real events.
