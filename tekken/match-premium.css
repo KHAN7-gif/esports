@@ -278,3 +278,15 @@ body{background:#fff!important;color:#172235!important}
  .round-scroll .round-stats>.round-momentum-aligned{padding:15px 14px!important}
  .round-scroll .round-momentum-aligned .momentum-chart-row>svg{height:212px!important;min-height:212px!important;max-height:212px!important}
 }
+
+
+/* Player names appear once in Round Momentum; compact matching identifiers below. */
+.round-grid .score-player-identifier{display:inline-flex!important;align-items:center!important;gap:9px!important;white-space:nowrap!important;overflow:visible!important;font-size:13px!important;font-weight:800!important;letter-spacing:.035em!important;color:#203c5f!important;padding:8px 7px!important}
+.round-grid .score-player-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d62c78;flex:0 0 11px}
+.round-grid .score-player-two .score-player-dot{background:#3263a1}
+.round-grid .score-player-one{color:#a52364!important}
+.round-grid .score-player-two{color:#285493!important}
+@media(max-width:600px){
+ .round-grid .score-player-identifier{font-size:12px!important;gap:5px!important;padding:5px 3px!important}
+ .round-grid .score-player-dot{width:9px;height:9px;flex-basis:9px}
+}
