@@ -115,9 +115,9 @@ function renderRoundStats(){
   });
   if(coords.length>1)tag('polyline',{points:coords.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#d62c78','stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'});
   const flags=Array.isArray(perfectRounds[i])?perfectRounds[i]:[];
-  const perfectIndex=flags.findIndex((value,j)=>value===true&&j<coords.length);
+  const perfectCount=flags.slice(0,coords.length).filter(v=>v===true).length;
   for(const [pointIndex,p] of coords.entries()){
-   const perfect=pointIndex===perfectIndex;
+   const perfect=flags[pointIndex]===true;
    const dot=tag('circle',{cx:p.x,cy:p.y,r:9.5,fill:perfect?'#ffc83d':(p.side===0?'#d62c78':'#3263a1'),stroke:perfect?'#ffe29b':'none','stroke-width':perfect?1.5:0});
    const tooltip=tag('title',{},dot);
    tooltip.textContent=((data.players?.[p.side]||'Player '+(p.side+1))+(perfect?' · PERFECT':'')+' · '+p.seconds+' saat · jumlah terkumpul '+clock(p.cumulative));
@@ -133,9 +133,9 @@ function renderRoundStats(){
   const roundTotal=coords.reduce((sum,p)=>sum+p.seconds,0);
   const totalText=tag('text',{x:(x0+x1)/2,y:239,'text-anchor':'middle','font-size':15,'font-weight':650,fill:'#aab4c1'});
   totalText.textContent=clock(roundTotal);
-  if(perfectIndex>=0){
+  if(perfectCount>0){
    const perfectLabel=tag('text',{x:(x0+x1)/2,y:188,'text-anchor':'middle','font-size':12,'font-weight':850,fill:'#ffc83d'});
-   perfectLabel.textContent='★ PERFECT';
+   perfectLabel.textContent='★ PERFECT'+(perfectCount>1?' ×'+perfectCount:'');
   }
  }
  totalLabel.textContent='JUMLAH PERLAWANAN · '+clock(matchSeconds);
