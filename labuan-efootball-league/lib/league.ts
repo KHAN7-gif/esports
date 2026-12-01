@@ -14,7 +14,7 @@ export type Group=z.infer<typeof groupSchema>;
 export type Tie=z.infer<typeof tieSchema>;
 export type League=z.infer<typeof leagueSchema>;
 export type Category='mobile'|'console';
-export const categories={mobile:'eFootball Mobile',console:'eFootball Konsol'} as const;
+export const categories={mobile:'eFootball Konsol',console:'eFootball Konsol'} as const;
 export const emptyLeague=():League=>({title:'Labuan eFootball League',season:'Season 1 / 2026',players:[],groups:[],rounds:[],settings:{groupCount:4,qualify:4,finalLegs:1}});
 export function game(id:string,home:string,away:string):Game{return {id,home,away,hs:null,as:null,status:'scheduled',date:'',motm:null,eh:null,ea:null,ph:null,pa:null}}
 // Circle scheduling partitions existing fixtures without changing IDs, scores or home/away.

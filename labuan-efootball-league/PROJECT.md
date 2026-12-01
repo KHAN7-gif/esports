@@ -36,3 +36,5 @@ Use the Sites build helper. Generate schema migrations with drizzle-kit generate
 
 - Registration groupSlots persist separately before generating fixtures. Empty registration starts with 8 placeholder entrants per selected group, named A1 etc. Each group has + Player, opening the first temporary profile, then appending a new slot once all are real (max 16/group). Equal group sizes required before fixture confirmation.
 - Legacy simulated player names become temporary slot names on read; rankingName retains original alphabetical tiebreak to preserve existing seeded brackets/results. Real profile edits clear placeholder status.
+
+- Single Konsol arena in public and admin UI. Reads and saves retain the existing `mobile` category key to preserve live players, fixtures and scores; no database migration.
