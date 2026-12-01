@@ -330,3 +330,29 @@ body{background:#fff!important;color:#172235!important}
 .match-editor-actions .match-editor-save{color:white;background:#224269;border-color:#224269}
 .match-editor-actions button:hover{filter:brightness(.96)}
 @media(max-width:520px){.match-editor-rounds{grid-template-columns:1fr}.match-editor-round{grid-template-columns:1fr 1fr}.match-score-editor{padding:12px}}
+
+
+/* Up to five selected TEKKEN 8 stages per match. */
+.fighter-stage-layout .stage-list,.stage-card .stage-list{
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+.fighter-stage-layout .stage-slot{min-width:0!important}
+.fighter-stage-layout .stage-slot .stage-banner{
+  height:clamp(86px,8vw,125px)!important;
+}
+.fighter-stage-layout .stage-slot .slot-heading{font-size:10px!important}
+.fighter-stage-layout .stage-slot .slot-name{font-size:11px!important}
+@media (min-width:701px) and (max-width:1100px){
+ .fighter-stage-layout .stage-list,.stage-card .stage-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .fighter-stage-layout .stage-slot .stage-banner{height:110px!important}
+}
+@media (max-width:700px){
+ .fighter-stage-layout .stage-list,.stage-card .stage-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .fighter-stage-layout .stage-slot .stage-banner{height:clamp(85px,24vw,140px)!important}
+ .fighter-stage-layout .stage-slot .slot-name{font-size:11px!important}
+}
+@media (max-width:370px){
+ .fighter-stage-layout .stage-list,.stage-card .stage-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .fighter-stage-layout .stage-slot .stage-banner{height:75px!important}
+}
