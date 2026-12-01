@@ -8,6 +8,7 @@
       roundSettings:JSON.parse(JSON.stringify(roundSettings)),
       liveMatches:JSON.parse(JSON.stringify(liveMatches)),
       playerPhotos:JSON.parse(JSON.stringify(playerPhotos)),
+      playerProfiles:JSON.parse(JSON.stringify(playerProfiles)),
       dummyActive:!!dummyActive,dummyKeys:[...dummyKeys]};
   }
   function load(){
@@ -22,6 +23,7 @@
     roundSettings=saved.roundSettings&&typeof saved.roundSettings==='object'?saved.roundSettings:{};
     liveMatches=saved.liveMatches&&typeof saved.liveMatches==='object'?saved.liveMatches:{};
     playerPhotos=saved.playerPhotos&&typeof saved.playerPhotos==='object'?saved.playerPhotos:{};
+    playerProfiles=saved.playerProfiles&&typeof saved.playerProfiles==='object'?saved.playerProfiles:{};
     dummyActive=!!saved.dummyActive;
     dummyKeys=Array.isArray(saved.dummyKeys)?saved.dummyKeys:[];
     document.getElementById('clearDummy').hidden=!dummyActive;
