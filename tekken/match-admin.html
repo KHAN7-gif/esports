@@ -267,22 +267,33 @@ function renderRoundStats(){
      });
      entry.append(seconds);const unit=document.createElement('small');unit.textContent='s';entry.append(unit);editPoints.append(entry);
     });
-    const perfectLabel=document.createElement('label');perfectLabel.className='momentum-perfect-choice';
-    const text=document.createElement('span');text.textContent='PERFECT Round · pilih mata';perfectLabel.append(text);
-    const select=document.createElement('select');select.setAttribute('aria-label','PERFECT R'+(i+1));
-    const none=document.createElement('option');none.value='';none.textContent='Tiada PERFECT';select.append(none);
-    visibleEvents.forEach((side,j)=>{
-     const option=document.createElement('option');option.value=String(j);
-     option.textContent='Mata '+(j+1)+' · '+(data.players?.[side]||'Player '+(side+1));select.append(option)
-    });
-    const marked=Array.isArray(selections.momentumPerfect?.[i])?selections.momentumPerfect[i].findIndex(v=>v===true):-1;
-    select.value=marked>=0&&marked<visibleEvents.length?String(marked):'';
-    select.addEventListener('change',()=>{
+    const perfectGroup=document.createElement('div');perfectGroup.className='momentum-perfect-group';
+    const perfectTitle=document.createElement('strong');perfectTitle.textContent='PERFECT · pilih satu atau lebih mata';perfectGroup.append(perfectTitle);
+    const perfectOptions=document.createElement('div');perfectOptions.className='momentum-perfect-options';
+    const selected=Array.isArray(selections.momentumPerfect?.[i])?selections.momentumPerfect[i]:[];
+    const savePerfectSelection=(next)=>{
      ensureEditableRound(i,visibleEvents);
-     selections.momentumPerfect[i]=visibleEvents.map((_,j)=>select.value!==''&&j===Number(select.value));
+     selections.momentumPerfect[i]=next;
      if(store())renderRoundStats();
+    };
+    visibleEvents.forEach((side,j)=>{
+     const option=document.createElement('label');option.className='momentum-perfect-option';
+     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=selected[j]===true;
+     checkbox.setAttribute('aria-label','PERFECT R'+(i+1)+' Mata '+(j+1));
+     checkbox.onchange=()=>{
+      const next=visibleEvents.map((_,k)=>k===j?checkbox.checked:selected[k]===true);
+      savePerfectSelection(next);
+     };
+     const caption=document.createElement('span');caption.textContent='Mata '+(j+1)+' · '+(data.players?.[side]||'Player '+(side+1));
+     option.append(checkbox,caption);perfectOptions.append(option);
     });
-    perfectLabel.append(select);editPoints.append(perfectLabel);
+    perfectGroup.append(perfectOptions);
+    const buttons=document.createElement('div');buttons.className='momentum-perfect-buttons';
+    const selectAll=document.createElement('button');selectAll.type='button';selectAll.textContent='Semua PERFECT';
+    selectAll.onclick=()=>savePerfectSelection(visibleEvents.map(()=>true));
+    const clearAll=document.createElement('button');clearAll.type='button';clearAll.textContent='Kosongkan PERFECT';
+    clearAll.onclick=()=>savePerfectSelection(visibleEvents.map(()=>false));
+    buttons.append(selectAll,clearAll);perfectGroup.append(buttons);editPoints.append(perfectGroup);
     row.append(editPoints);
    }
    editor.append(row);
