@@ -65,7 +65,7 @@ let lblDate=el('label','','Tarikh & masa'),dateInput=el('input');dateInput.type=
 dateInput.addEventListener('change',()=>{cfg.datetime=dateInput.value;render()});lblDate.append(dateInput);controls.append(lblDate);col.append(controls);if(admin){let tip=el('div','edit-hint','Double-click tajuk untuk BO3/BO5 & tarikh/masa');col.append(tip);editOnDouble(h,()=>controls.classList.toggle('open'))} 
 let stack=el('div','matches');round.forEach(id=>{let st=state[id],m=el('div','match bracket-match');
 m.title='Double-click / double-tap untuk detail perlawanan';
-let openDetail=()=>{let state=recompute()[id],config=setting(roundKey(id));let payload={id,players:[state.a||'TBD',state.b||'TBD'],score:state.score||null,format:config.need===2?'BO3':'BO5',datetime:config.datetime||'',live:!!liveMatches[id],photos:playerPhotos,selection:JSON.parse(localStorage.getItem('tekken-selection-'+id)||'{}')};window.open('match-admin.html?v=21#'+encodeURIComponent(JSON.stringify(payload)),'_blank','noopener')};
+let openDetail=()=>{let state=recompute()[id],config=setting(roundKey(id));let payload={id,players:[state.a||'TBD',state.b||'TBD'],score:state.score||null,format:config.need===2?'BO3':'BO5',datetime:config.datetime||'',live:!!liveMatches[id],photos:playerPhotos,profiles:playerProfiles,selection:JSON.parse(localStorage.getItem('tekken-selection-'+id)||'{}')};window.open('match-admin.html?v=21#'+encodeURIComponent(JSON.stringify(payload)),'_blank','noopener')};
 m.addEventListener('dblclick',e=>{if(e.target.closest('button,input,select'))return;openDetail()});
 let lastTap=0;m.addEventListener('touchend',e=>{if(e.target.closest('button,input,select'))return;let now=Date.now();if(now-lastTap<360){e.preventDefault();openDetail()}lastTap=now},{passive:false});
 let head=el('div','bracket-match-head');head.append(el('span','mid',id));
@@ -517,7 +517,7 @@ function renderSelectionStats(panel,state,tab){
   if(item.reference){const a=el('a','stage-source-link','Lihat maklumat Stage');a.href=item.reference;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
   detail.append(el('h3','','Senarai perlawanan'));
   if(!item.matches.size)detail.append(el('p','empty-state','Belum ada rekod penggunaan Stage ini.'));
-  else for(const id of item.matches){const match=state[id];const row=el('div','character-match-row');row.append(el('strong','',id+' · '+(match?.a||'TBD')+' vs '+(match?.b||'TBD')));const selections=readMatchSelection(id);const rounds=[1,2,3,4,5].filter(n=>(selections['stage'+n]||(n===1?selections.stage:''))===item.name);row.append(el('small','','Round / Slot '+rounds.join(', ')));row.append(el('span','',(match?.score?.a??'–')+' : '+(match?.score?.b??'–')));detail.append(row)}
+  else for(const id of item.matches){const match=state[id];const row=el('div','character-match-row');row.append(el('strong','',id+' · '+displayPlayerName(match?.a)+' vs '+displayPlayerName(match?.b)));const selections=readMatchSelection(id);const rounds=[1,2,3,4,5].filter(n=>(selections['stage'+n]||(n===1?selections.stage:''))===item.name);row.append(el('small','','Round / Slot '+rounds.join(', ')));row.append(el('span','',(match?.score?.a??'–')+' : '+(match?.score?.b??'–')));detail.append(row)}
   drawStages();if(window.matchMedia('(max-width: 900px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
  }
  function drawStages(){
@@ -588,7 +588,7 @@ function renderCharacterGallery(panel,state,counts,catalog){
   detail.append(el('h3','','Senarai perlawanan'));
   const ids=[...item.matches];
   if(!ids.length) detail.append(el('p','empty-state','Belum ada rekod Character ini dalam perlawanan.'));
-  else ids.forEach(id=>{let st=state[id];let row=el('div','character-match-row');let names=[st?.a||'TBD',st?.b||'TBD'];let sideUsed=[];
+  else ids.forEach(id=>{let st=state[id];let row=el('div','character-match-row');let names=[displayPlayerName(st?.a),displayPlayerName(st?.b)];let sideUsed=[];
     const picks=readMatchSelection(id);
     for(let side=0;side<2;side++)for(let n=1;n<=3;n++)if((picks['char'+side+'_'+n]||(n===1?picks['char'+side]:'') )===name){sideUsed.push(names[side]+' · Character '+n)}
     row.append(el('strong','',id+'  ·  '+names.join(' vs ')));
