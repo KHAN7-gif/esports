@@ -381,3 +381,27 @@ body{background:#fff!important;color:#172235!important}
  .momentum-perfect-choice{width:100%}
  .momentum-perfect-choice select{width:100%;flex:1}
 }
+
+
+/* Five Fighter Selection character slots per player, responsive */
+@media(min-width:1101px){
+ .fighter-stage-layout .roster-player-group .selection-list{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+ }
+ .fighter-stage-layout .roster-player-group .selection-slot{
+  grid-template-columns:54px minmax(0,1fr)!important;column-gap:7px!important;padding:8px!important;
+ }
+ .fighter-stage-layout .roster-player-group .selection-slot .character-art{
+  width:54px!important;height:66px!important;max-height:66px!important;
+ }
+ .fighter-stage-layout .roster-player-group .selection-slot .slot-name{font-size:11px!important}
+}
+@media(min-width:701px) and (max-width:1100px){
+ .fighter-stage-layout .roster-player-group .selection-list{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:700px){
+ .fighter-stage-layout .roster-player-group .selection-list{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+ }
+ .fighter-stage-layout .roster-player-group .selection-slot{min-width:0!important}
+}
