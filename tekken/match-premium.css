@@ -290,3 +290,23 @@ body{background:#fff!important;color:#172235!important}
  .round-grid .score-player-identifier{font-size:12px!important;gap:5px!important;padding:5px 3px!important}
  .round-grid .score-player-dot{width:9px;height:9px;flex-basis:9px}
 }
+
+
+/* Score grid without redundant PLAYER / P1 / P2 column.
+   Both rows remain visually identified by their momentum colors. */
+.round-scroll .round-grid,.round-grid{
+ grid-template-columns:repeat(var(--rounds),minmax(0,1fr)) minmax(48px,.24fr)!important;
+}
+.round-stats{
+ grid-template-columns:repeat(var(--rounds),minmax(0,1fr)) minmax(48px,.24fr)!important;
+}
+.round-stats>.round-momentum-aligned{grid-column:1 / span var(--rounds)!important}
+.round-grid .score-row-one{border-bottom:2px solid rgba(214,44,120,.27)!important}
+.round-grid .score-row-two{border-bottom:2px solid rgba(50,99,161,.27)!important}
+.round-grid .score-final{font-weight:850!important}
+@media(max-width:1100px){
+ .round-scroll .round-grid{grid-template-columns:repeat(var(--rounds),minmax(0,1fr)) minmax(60px,.25fr)!important}
+}
+@media(max-width:600px){
+ .round-grid,.round-scroll .round-grid{grid-template-columns:repeat(var(--rounds),minmax(0,1fr)) minmax(50px,.25fr)!important}
+}
