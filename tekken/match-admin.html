@@ -328,8 +328,9 @@ function renderRoundStats(){
 
 }
 
-function apply(){if(!data){$('outcome').textContent='Data perlawanan tiada. Buka melalui bracket.';return}
-$('matchID').textContent=data.id;$('format').textContent=data.format||'BO3';$('name0').textContent=data.players?.[0]||'TBD';$('name1').textContent=data.players?.[1]||'TBD';$('rosterName0').textContent=data.players?.[0]||'TBD';$('rosterName1').textContent=data.players?.[1]||'TBD';
+function displayMatchPlayer(i){const name=data?.players?.[i];return data?.profiles?.[name]?.ign||name||'TBD'}
+function apply(){if(data){try{const s=JSON.parse(localStorage.getItem('tekken-tournament-state-v1')||'null');if(s?.playerProfiles)data.profiles=s.playerProfiles;if(s?.playerPhotos)data.photos=s.playerPhotos}catch(e){}}if(!data){$('outcome').textContent='Data perlawanan tiada. Buka melalui bracket.';return}
+$('matchID').textContent=data.id;$('format').textContent=data.format||'BO3';$('name0').textContent=displayMatchPlayer(0);$('name1').textContent=displayMatchPlayer(1);$('rosterName0').textContent=displayMatchPlayer(0);$('rosterName1').textContent=displayMatchPlayer(1);
 [0,1].forEach(i=>{let image=$('photo'+i);let safe='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatar);image.src=data.photos?.[data.players?.[i]]||safe;image.onerror=()=>{image.onerror=null;image.src=safe};for(let j=1;j<=5;j++){let slot='char'+i+'_'+j;$(slot).textContent=selections[slot]||'Not selected';imgSet(slot+'Image',selections[slot+'Image']||characterCatalog[selections[slot]]?.image||'')}});
 for(let j=1;j<=5;j++){let slot='stage'+j;$(slot).textContent=selections[slot]||'Not selected';$(slot+'Placeholder').textContent=selections[slot]||'TEKKEN 8 STAGE';const stageImage=selections[slot+'Image']||stageCatalog[selections[slot]]?.image||'';imgSet(slot+'Image',stageImage);$(slot+'Placeholder').hidden=!!stageImage}
 let a=data.score?.a,b=data.score?.b;
@@ -490,5 +491,5 @@ document.querySelectorAll('[data-edit]').forEach(el=>{
 });
 document.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.edit)));
 $('adminToggle').addEventListener('click',()=>{if(admin){admin=false;document.body.classList.remove('admin');$('adminToggle').textContent='Admin Login';renderRoundStats();return}let pass=prompt('Masukkan kata laluan Admin (demo)');if(pass==='Admin@777'){admin=true;document.body.classList.add('admin');$('adminToggle').textContent='Log out';renderRoundStats();renderMatchScoreEditor()}else if(pass!==null)alert('Kata laluan salah')});
-apply();Promise.all([fetch('Character/catalog.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('Map/catalog.json?v=20261130-23').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,m])=>{characterCatalog=c;stageCatalog=m;apply()});
+window.addEventListener('focus',apply);apply();Promise.all([fetch('Character/catalog.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('Map/catalog.json?v=20261130-23').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,m])=>{characterCatalog=c;stageCatalog=m;apply()});
 </script></body></html>
