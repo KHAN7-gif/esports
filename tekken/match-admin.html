@@ -33,20 +33,7 @@ if(key){try{selections={...data.selection,...JSON.parse(localStorage.getItem(key
 function renderRoundStats(){
  const root=$('roundStats');if(!root||!data)return;root.replaceChildren();
  const count=data.format==='BO5'?5:3,sets=Array.isArray(data.score?.sets)?data.score.sets:[];
- const played=[];let wins=[0,0];
- const header=document.createElement('div');header.className='round-stats-heading';header.innerHTML='<strong>STATISTIK ROUND</strong><span></span>';root.append(header);
- const cards=document.createElement('div');cards.className='round-stats-cards';root.append(cards);
- for(let i=0;i<count;i++){
-  const s=sets[i],valid=s?.a!=null&&s?.b!=null&&Number(s.a)!==Number(s.b)&&Number.isFinite(Number(s.a))&&Number.isFinite(Number(s.b));
-  const r={round:i+1,a:Number(s?.a),b:Number(s?.b),valid};
-  const card=document.createElement('div');card.className='round-stat-card'+(valid?' played':'');
-  const label=document.createElement('small');label.textContent='R'+(i+1);card.append(label);
-  const numbers=document.createElement('strong');numbers.textContent=valid?r.a+' : '+r.b:'– : –';card.append(numbers);
-  const winner=document.createElement('span');winner.textContent=valid?(data.players?.[r.a>r.b?0:1]||'Pemenang'):'Belum dimainkan';winner.title=winner.textContent;card.append(winner);cards.append(card);
-  if(valid){wins[r.a>r.b?0:1]++;played.push(r)}
- }
- header.lastChild.textContent='Kemenangan round '+wins[0]+' : '+wins[1];
-
+ root.style.setProperty('--rounds',count);
  const momentum=Array.isArray(selections.momentumRounds)?selections.momentumRounds:[];
  // Existing matches may have round totals but no recorded point order.
  // Render a clearly labelled synthetic path only; never persist or present it as real events.
@@ -65,7 +52,7 @@ function renderRoundStats(){
   return sequence;
  };
  let simulatedRounds=0;
- const wrapper=document.createElement('div');wrapper.className='round-momentum round-momentum-detailed';
+ const wrapper=document.createElement('div');wrapper.className='round-momentum round-momentum-detailed round-momentum-aligned';
  const title=document.createElement('strong');title.textContent='ROUND MOMENTUM';wrapper.append(title);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  const left=25,right=975,width=1000,top=22,bottom=182,mid=102;
