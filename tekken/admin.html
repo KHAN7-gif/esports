@@ -207,6 +207,8 @@ function renderPlayersTab(panel,state,openMatch){
       for(let i=1;i<=3;i++){
         const char=selection['char'+side+'_'+i]||(i===1?selection['char'+side]:'');
         if(char)chars.set(char,(chars.get(char)||0)+1);
+      }
+      for(let i=1;i<=5;i++){
         const stage=selection['stage'+i]||(i===1?selection.stage:'');
         if(stage)maps.set(stage,(maps.get(stage)||0)+1);
       }
@@ -331,7 +333,7 @@ function renderSelectionStats(panel,state,tab){
        if(value)picks.push(value);
      }
    }else{
-     for(let r=1;r<=3;r++){
+     for(let r=1;r<=5;r++){
        const value=selection['stage'+r]||(r===1?selection.stage:'');
        if(value)picks.push(value);
      }
@@ -375,7 +377,7 @@ function renderSelectionStats(panel,state,tab){
   if(item.reference){const a=el('a','stage-source-link','Lihat maklumat Stage');a.href=item.reference;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
   detail.append(el('h3','','Senarai perlawanan'));
   if(!item.matches.size)detail.append(el('p','empty-state','Belum ada rekod penggunaan Stage ini.'));
-  else for(const id of item.matches){const match=state[id];const row=el('div','character-match-row');row.append(el('strong','',id+' · '+(match?.a||'TBD')+' vs '+(match?.b||'TBD')));const selections=readMatchSelection(id);const rounds=[1,2,3].filter(n=>(selections['stage'+n]||(n===1?selections.stage:''))===item.name);row.append(el('small','','Round / Slot '+rounds.join(', ')));row.append(el('span','',(match?.score?.a??'–')+' : '+(match?.score?.b??'–')));detail.append(row)}
+  else for(const id of item.matches){const match=state[id];const row=el('div','character-match-row');row.append(el('strong','',id+' · '+(match?.a||'TBD')+' vs '+(match?.b||'TBD')));const selections=readMatchSelection(id);const rounds=[1,2,3,4,5].filter(n=>(selections['stage'+n]||(n===1?selections.stage:''))===item.name);row.append(el('small','','Round / Slot '+rounds.join(', ')));row.append(el('span','',(match?.score?.a??'–')+' : '+(match?.score?.b??'–')));detail.append(row)}
   drawStages();if(window.matchMedia('(max-width: 900px)').matches)detail.scrollIntoView({behavior:'smooth',block:'start'});
  }
  function drawStages(){
@@ -533,7 +535,7 @@ function generateDummyTournament(){
     for(let side=0;side<2;side++)for(let r=1;r<=3;r++){
       selection['char'+side+'_'+r]=demoCharacters[(i*3+side*5+r-1)%demoCharacters.length];
     }
-    for(let r=1;r<=3;r++)selection['stage'+r]=demoStages[(i*2+r-1)%demoStages.length];
+    for(let r=1;r<=5;r++)selection['stage'+r]=demoStages[(i*2+r-1)%demoStages.length];
     // Demo-only point sequence for the Round Momentum chart; counts match each saved round score.
     selection.momentumRounds=sets.map((set,roundIndex)=>{
       const scores=[Number(set.a),Number(set.b)],winner=scores[0]===3?0:1,loser=1-winner;
