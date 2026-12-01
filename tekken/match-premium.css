@@ -202,3 +202,22 @@ body{background:#fff!important;color:#172235!important}
  .round-stats .round-momentum-aligned>strong{font-size:10px!important}
  .round-stats .round-momentum-aligned>p{font-size:9px!important}
 }
+
+
+/* Left-side player labels for Round Momentum: no legend overlap */
+.round-momentum-aligned .momentum-chart-row{display:grid;grid-template-columns:clamp(78px,14%,142px) minmax(0,1fr);align-items:stretch;gap:8px;width:100%;min-width:0}
+.round-momentum-aligned .momentum-chart-row>svg{min-width:0;width:100%!important;max-width:100%!important;align-self:center}
+.round-momentum-aligned .momentum-player-labels{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;padding:21px 0 47px}
+.round-momentum-aligned .momentum-player-label{display:flex;align-items:center;gap:6px;min-width:0;color:#fff;font-size:clamp(9px,1vw,13px);font-weight:800;line-height:1.25}
+.round-momentum-aligned .momentum-player-name{overflow-wrap:anywhere;min-width:0}
+.round-momentum-aligned .momentum-player-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#d62c78}
+.round-momentum-aligned .momentum-player-bottom .momentum-player-dot{background:#3263a1}
+.round-momentum-aligned .momentum-player-top .momentum-player-name{color:#f77cb1}
+.round-momentum-aligned .momentum-player-bottom .momentum-player-name{color:#95bbf6}
+.round-momentum-aligned .momentum-graph-note{font-size:10px!important;line-height:1.35;text-align:center;margin-top:4px!important}
+@media(max-width:600px){
+ .round-momentum-aligned .momentum-chart-row{grid-template-columns:minmax(55px,24%) minmax(0,1fr);gap:3px}
+ .round-momentum-aligned .momentum-player-labels{padding:14px 0 28px}
+ .round-momentum-aligned .momentum-player-label{font-size:9px;gap:4px}
+ .round-momentum-aligned .momentum-player-dot{width:6px;height:6px;flex-basis:6px}
+}
