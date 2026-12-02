@@ -68,3 +68,23 @@
 .match-result-status{min-width:86px;padding:7px 10px;font-size:10px}
 .match-result-score strong{font-size:38px}
 }
+
+/* Desktop modal may be narrower than the browser viewport: adapt to card width too */
+.match-result-card{container-type:inline-size}
+@media(min-width:901px){
+@container(max-width:900px){
+.match-result-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"home away" "score score";gap:18px;padding:22px}
+.match-result-side.home{grid-area:home;align-items:flex-start;text-align:left}
+.match-result-side.away{grid-area:away;align-items:flex-end;text-align:right}
+.match-result-side .player-identity{flex-direction:row;align-items:center;gap:10px}
+.match-result-side.away .player-identity{flex-direction:row-reverse}
+.match-result-side .avatar{width:68px;height:96px;flex:0 0 68px}
+.match-result-side .match-player-info{width:auto;flex:1 1 0%;min-width:0}
+.match-result-side .match-player-name{justify-content:flex-start;text-align:left}
+.match-result-side.away .match-player-name{justify-content:flex-end;text-align:right}
+.match-result-side .match-player-name strong{font-size:14px}
+.match-result-side .match-player-detail{font-size:10px}
+.match-result-side.away .match-player-detail{justify-content:flex-end;text-align:right}
+.match-result-score{grid-area:score;grid-row:2;gap:10px}
+}
+}
