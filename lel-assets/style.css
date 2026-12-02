@@ -107,3 +107,23 @@
 .match-detail-summary .card-readonly>span:nth-child(2){min-width:0;text-align:left;line-height:1.4;overflow-wrap:break-word;word-break:normal}
 .match-detail-summary .card-readonly>strong{margin:0;justify-self:end;font-size:14px}
 }
+
+/* Match Result: compact card totals by home and away */
+.match-card-total{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.match-card-team{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0;padding:12px;border:1px solid #dfe7f3;border-radius:14px;background:linear-gradient(145deg,#fbfdff,#f5f8fe)}
+.match-card-team h3{grid-column:1/-1;margin:0 0 2px;color:#6c7f9b;font-size:10px;font-weight:850;letter-spacing:1.2px}
+.match-card-team.away{text-align:right}
+.match-card-count{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 9px;border:1px solid #e1e8f2;border-radius:9px;background:#fff;color:#71819a;font-size:11px}
+.match-card-count .discipline-card{width:12px;height:17px}
+.match-card-count strong{margin-left:auto;color:#1c3152;font-size:15px;font-weight:850}
+.match-card-team.away .match-card-count{flex-direction:row-reverse}
+.match-card-team.away .match-card-count strong{margin-right:auto;margin-left:0}
+.match-detail-footer>.match-minutes{margin-top:2px;color:#71819a;font-size:14px;font-weight:600}
+@media(max-width:700px){
+.match-card-total{gap:8px;margin:12px 0 16px}
+.match-card-team{grid-template-columns:1fr;gap:6px;padding:9px}
+.match-card-team h3{grid-column:auto}
+.match-card-count{padding:7px;gap:6px;font-size:10px}
+.match-card-count strong{font-size:14px}
+.match-detail-footer>.match-minutes{font-size:12px}
+}
