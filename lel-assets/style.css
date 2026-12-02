@@ -127,3 +127,26 @@
 .match-card-count strong{font-size:14px}
 .match-detail-footer>.match-minutes{font-size:12px}
 }
+
+/* Center Match Result content on wide desktop dialogs */
+@media(min-width:901px){
+.match-result-card{width:100%;max-width:1100px;margin:22px auto}
+.match-result-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"home away" "score score";align-items:center;gap:18px;padding:28px 34px}
+.match-result-side.home{grid-area:home;align-items:flex-start;text-align:left}
+.match-result-side.away{grid-area:away;align-items:flex-end;text-align:right}
+.match-result-side .player-identity{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-width:0}
+.match-result-side.away .player-identity{flex-direction:row-reverse}
+.match-result-side .avatar{width:76px;height:108px;flex:0 0 76px}
+.match-result-side .match-player-info{width:auto;flex:1 1 0%;min-width:0}
+.match-result-side .match-player-name{display:flex;justify-content:flex-start;align-items:center;text-align:left}
+.match-result-side.away .match-player-name{justify-content:flex-end;text-align:right}
+.match-result-side .match-player-name strong{font-size:16px;overflow-wrap:break-word;word-break:normal}
+.match-result-side .match-player-detail{font-size:11px}
+.match-result-score{grid-area:score;grid-row:2;width:100%;justify-self:center;align-items:center;text-align:center}
+.match-result-meta{max-width:1040px;margin:0 auto 20px}
+.match-detail-summary{width:100%;max-width:1100px;margin:0 auto;text-align:center}
+.match-detail-summary .match-card-fields{width:100%;max-width:1000px;margin:12px auto 20px}
+.match-card-total{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:stretch}
+.match-card-team{width:100%;text-align:left}
+.match-detail-footer{width:100%;align-items:center;text-align:center}
+}
