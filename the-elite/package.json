@@ -2,12 +2,17 @@
   "name": "esukan-the-elite",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "build": "node ../scripts/prepare-elite.mjs",
+    "build": "node --check ../cloudflare/elite-worker.mjs && node ../scripts/prepare-elite.mjs",
     "deploy": "node ../scripts/deploy-cloudflare.mjs elite",
-    "check": "node --check ../cloudflare/elite-worker.mjs"
+    "check": "node --check ../cloudflare/elite-worker.mjs",
+    "check:assets": "node ../scripts/prepare-elite.mjs"
   },
-  "devDependencies": { "wrangler": "4.92.0" }
+  "devDependencies": {
+    "wrangler": "4.92.0"
+  }
 }
