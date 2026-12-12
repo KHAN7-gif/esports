@@ -63,3 +63,9 @@ export function playerName(input){
 }
 
 export const registrationLimit=teams.length;
+
+export function makeDemo(){
+ let state={s:{},order:{},names:Object.fromEntries(teams.map(id=>[id,'Demo '+id])),rev:0};
+ for(const id of Object.keys(fixtures))state={...apply(state,{kind:'score',id,score:{h:1+(Number(id[1])%3),a:0}}),rev:0};
+ return {state,players:teams.slice(0,8).map((team,i)=>({id:'demo-'+(i+1),name:'Pemain Demo '+(i+1),team:i<4?team:null}))};
+}
