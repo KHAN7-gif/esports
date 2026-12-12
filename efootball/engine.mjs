@@ -61,3 +61,5 @@ export function playerName(input){
  if(!n||n.length>60||!/^[\p{L}\p{M}][\p{L}\p{M} .'’/-]*$/u.test(n))throw Error('Masukkan nama yang sah (maksimum 60 aksara).');
  return n;
 }
+
+export const registrationLimit=teams.length;

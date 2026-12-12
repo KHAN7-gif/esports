@@ -51,6 +51,9 @@ test('registration stays private, admin assigns team, and scores publish with re
  assert.equal((await call('/score',op,env.ADMIN_KEY)).status,409);
  const pub=await (await call('/state')).json();assert.equal(pub.s.A1.h,2);assert.equal(pub.rev,1);
  assert.ok(!JSON.stringify(pub).includes('AK Tester'));
+ for(let i=1;i<16;i++)assert.equal((await call('/register',{name:'Nama Ujian'})).status,201);
+ assert.equal((await call('/register',{name:'Peserta Lebih'})).status,409);
+ assert.equal((await (await call('/state')).json()).registrationCount,16);
  env.REGISTRATION_OPEN='false';assert.equal((await call('/register',{name:'Test'})).status,403);
 });
 test('bracket advertises seeded paths before qualifying; editing labels preserves scores and seeds',async()=>{

@@ -1,4 +1,4 @@
-import {apply,teams,playerName} from './engine.mjs';
+import {apply,teams,playerName,registrationLimit} from './engine.mjs';
 async function authorized(req,env){
  const token=req.headers.get('Authorization');
  if(!token||!env.ADMIN_KEY||env.ADMIN_KEY.length<32)return false;
@@ -20,7 +20,7 @@ export default {async fetch(req,env){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  const path=new URL(req.url).pathname;
  try{
-  if(req.method==='GET'&&path==='/state')return res(await current(env.DB));
+  if(req.method==='GET'&&path==='/state'){const [state,count]=await Promise.all([current(env.DB),env.DB.prepare('SELECT COUNT(*) AS total FROM registrations').first()]);return res({...state,registrationCount:count.total});}
   if(req.method==='GET'&&path==='/session')return await authorized(req,env)?res({ok:true}):res({error:'Kunci admin tidak sah.'},401);
   if(req.method==='GET'&&path==='/players'){
    if(!await authorized(req,env))return res({error:'Akses admin diperlukan.'},401);
@@ -41,7 +41,7 @@ export default {async fetch(req,env){
    if(env.REGISTRATION_OPEN!=='true')return res({error:'Pendaftaran belum dibuka.'},403);
    let name;try{name=playerName(body.name)}catch(e){return res({error:e.message},400)}
    const id=crypto.randomUUID();
-   const x=await env.DB.prepare('INSERT INTO registrations (id,name,created) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM registrations)<1000').bind(id,name,Date.now()).run();
+   const x=await env.DB.prepare('INSERT INTO registrations (id,name,created) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM registrations)<?').bind(id,name,Date.now(),registrationLimit).run();
    return x.meta.changes===1?res({ok:true},201):res({error:'Pendaftaran penuh.'},409);
   }
   if(path==='/assign'){
