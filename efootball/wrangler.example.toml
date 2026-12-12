@@ -1,0 +1,10 @@
+name = "bola-sepak-16-live"
+main = "worker.mjs"
+compatibility_date = "2026-12-12"
+[vars]
+PUBLIC_ORIGIN = "https://khan7-gif.github.io"
+REGISTRATION_OPEN = "false"
+[[d1_databases]]
+binding = "DB"
+database_name = "bola-sepak-16"
+database_id = "REPLACE-WITH-D1-ID"
