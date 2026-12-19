@@ -88,6 +88,9 @@ html.tekken-tournament,html.tekken-tournament body.public-portal{background:#100
  .public-portal .player-directories{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px}
  .public-portal .player-directories .player-list-item{min-height:40px;padding:8px 11px}
  .public-portal .player-directory-name{min-width:0;overflow-wrap:anywhere;text-align:left;font-size:.9rem}
+ .public-portal .desktop-tournament .player-profile-identity{align-items:flex-start;gap:clamp(12px,2vw,24px)}
+ .public-portal .desktop-tournament .player-profile-identity .players-avatar{width:clamp(108px,15vw,210px);height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center}
+ .public-portal .desktop-tournament .player-profile-heading{align-items:flex-start}
 }
 @media(max-width:760px){
  .public-portal .tournament-menu{display:inline-grid;place-items:center;inline-size:40px;block-size:40px;padding:0;background:#342134!important;color:#fff!important;border-color:#65435b!important}
@@ -506,7 +509,9 @@ function renderPlayersTab(panel,state,openMatch){
       })
     }
     detail.append(section);
-    draw();close.focus({preventScroll:true});if(window.matchMedia('(max-width: 760px)').matches)detail.scrollIntoView({behavior:'auto',block:'start'});
+    draw();close.focus({preventScroll:true});
+    const bounds=detail.getBoundingClientRect();
+    if(compactMenu.matches||bounds.top<76||bounds.top>window.innerHeight*.72)detail.scrollIntoView({behavior:'auto',block:'start'});
   }
   search.addEventListener('input',draw);sort.addEventListener('change',draw);draw();
   panel.append(el('p','panel-hint','Statistik dikira daripada keputusan dan pilihan yang tersedia dalam pelayar ini; perlawanan belum tamat tidak dikira sebagai kemenangan atau kekalahan.'));
