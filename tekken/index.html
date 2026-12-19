@@ -80,6 +80,7 @@ html.tekken-tournament,html.tekken-tournament body.public-portal{background:#100
 .public-portal #tab-content{scroll-margin-top:111px}
 .public-portal .tournament-menu{display:none}
 .public-portal .desktop-tournament[hidden]{display:none!important}
+@media(max-width:760px){.public-portal .desktop-event-art,.public-portal .desktop-event-intro{display:none!important}}
 @media(min-width:761px){
  .public-portal #tabs{display:none!important}
  .public-portal .desktop-tournament{max-width:1480px;margin-inline:auto;padding:6px 12px 24px;display:grid;gap:18px}
@@ -88,6 +89,21 @@ html.tekken-tournament,html.tekken-tournament body.public-portal{background:#100
  .public-portal .player-directories{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:7px}
  .public-portal .player-directories .player-list-item{min-height:40px;padding:8px 11px}
  .public-portal .player-directory-name{min-width:0;overflow-wrap:anywhere;text-align:left;font-size:.9rem}
+ .public-portal .tournament-hero{min-height:clamp(355px,38vw,520px);display:grid;align-content:center;padding:clamp(27px,5vw,74px);border-color:#775062}
+ .public-portal .tournament-hero::after{mask-image:linear-gradient(90deg,transparent 30%,#000 78%)}
+ .public-portal .desktop-event-intro{display:flex;flex-direction:column;align-items:flex-start;gap:5px;position:relative;z-index:1;margin:0 0 clamp(15px,2.5vw,28px)}
+ .public-portal .desktop-event-intro span{color:#ffe8f2;border:1px solid #ad617b;border-radius:4px;background:#301725;padding:5px 8px;font-size:.8rem;font-weight:750}
+ .public-portal .desktop-event-intro strong{font-size:clamp(3rem,7.2vw,7rem);line-height:.91;letter-spacing:-.065em;font-weight:950;color:#fff}
+ .public-portal .desktop-event-art{display:grid;place-items:center;position:absolute;inset:0 0 0 44%;overflow:hidden;pointer-events:none;z-index:-1}
+ .public-portal .desktop-event-art::before{content:"";width:64%;aspect-ratio:1;position:absolute;rotate:-14deg;border:1px solid #f987b580;box-shadow:0 0 72px #f1287d48,inset 0 0 60px #f1287d26;border-radius:8px}
+ .public-portal .desktop-event-art img{width:88%;height:auto;rotate:-14deg;filter:drop-shadow(0 9px 32px #0e0615bf);opacity:.82}
+ .public-portal .hero-slide{max-width:min(52%,42rem)}
+ .public-portal .hero-slide .hero-kicker{display:none}
+ .public-portal .hero-slide h2{font-size:clamp(1.38rem,2.5vw,2.55rem);margin-bottom:6px}
+ .public-portal .hero-slide p{font-size:clamp(.875rem,1.35vw,1.08rem);line-height:1.45}
+ .public-portal .desktop-tournament>.dashboard-panel,.public-portal .desktop-tournament>#bracketPanel{padding:clamp(17px,2.65vw,38px);border-top:2px solid #ac4175}
+ .public-portal .desktop-tournament .dashboard-heading{font-size:clamp(1.55rem,3.2vw,2.9rem);letter-spacing:-.035em;margin-bottom:11px}
+ .public-portal .desktop-tournament .player-detail h3,.public-portal .desktop-tournament .character-detail h3{letter-spacing:-.02em}
  .public-portal .desktop-tournament .player-profile-identity{align-items:flex-start;gap:clamp(12px,2vw,24px)}
  .public-portal .desktop-tournament .player-profile-identity .players-avatar{width:clamp(108px,15vw,210px);height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center}
  .public-portal .desktop-tournament .player-profile-heading{align-items:flex-start}
@@ -104,6 +120,8 @@ html.tekken-tournament,html.tekken-tournament body.public-portal{background:#100
 @media(max-width:760px){.public-portal .tabs{top:53px!important}.public-portal .tournament-hero{margin:8px 9px;min-height:0;padding:14px}.public-portal .hero-select{right:10px;bottom:12px}.public-portal .hero-slide p{font-size:.85rem}.public-portal .hero-select button{min-width:34px}}
 @media(max-width:360px){.public-portal .hero-select{position:static;margin-top:8px}}
 </style></head><body class="public-portal"><header><div><h1>TEKKEN 8 <span style="color:#ef4d78">/</span> Tournament</h1><small>Double Elimination</small></div><div style="display:flex;align-items:center;gap:8px"><span class="pill" id="mode">PAPARAN AWAM</span><button type="button" id="tournamentMenu" class="tournament-menu" aria-label="Buka menu kejohanan" aria-expanded="false" aria-controls="tabs"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span id="auth" hidden aria-hidden="true"></span></div></header><section class="controls admin-only"><label>Players <select id="count"><option>8</option><option selected>16</option><option>32</option></select></label><label>Default Format <select id="format"><option value="2">BO3</option><option value="3">BO5</option></select></label><button id="reset">Reset scores</button><button id="demo">Demo results</button><button id="dummyTournament" class="dummy-tournament-btn" type="button">Dummy Tournament</button><button id="clearDummy" type="button" hidden>Reset Dummy</button><span id="summary" class="muted"></span></section><details class="names"><summary>Edit nama peserta (satu nama setiap baris)</summary><textarea id="names"></textarea><p><button id="apply">Apply players</button></p></details><p class="notice admin-only">Admin: double-click tajuk setiap round untuk edit BO3 / BO5 serta tarikh dan masa. Klik skor akhir untuk pilih 0–3, atau skor R1/R2/R3 (dan R4/R5 bagi BO5) untuk pilih 0–3 bagi setiap pemain. Jumlah kemenangan round dikira automatik; pemenang mara selepas mencapai BO3 (2) atau BO5 (3). Skor yang berubah akan mengosongkan keputusan hiliran yang tidak lagi sepadan. Jika juara Losers menang Grand Final pertama, Grand Final Reset diaktifkan.</p><dialog id="loginDialog"><h2 style="margin:0">Admin Login</h2><p class="muted">Mod demo setempat: ini bukan sistem log masuk selamat untuk laman awam.</p><input id="pass" type="password" placeholder="Demo password"><div class="auth-actions"><button id="cancelLogin">Batal</button><button id="confirmLogin">Masuk Admin</button></div><p id="loginError" style="color:#ff8b9a"></p></dialog><section id="tournamentHero" class="tournament-hero" data-slide="players" aria-label="Sorotan kejohanan Tekken" aria-roledescription="carousel">
+ <div class="desktop-event-art" aria-hidden="true"><img src="../portal-assets/tekken.svg" alt="" width="420" height="140" decoding="async"></div>
+ <div class="desktop-event-intro"><span>Kejohanan · Double Elimination</span><strong>TEKKEN 8</strong></div>
  <article class="hero-slide" data-id="players"><small class="hero-kicker">TEKKEN 8 · MAIDA ESPORTS</small><h2>Profil Pemain</h2><p>Semak kemenangan, win rate dan rekod perlawanan.</p><button type="button" data-open-tab="Player">Lihat Pemain</button></article>
  <article class="hero-slide" data-id="bracket" hidden><small class="hero-kicker">TEKKEN 8 · MAIDA ESPORTS</small><h2>Bracket Kejohanan</h2><p>Ikuti laluan pemain dari pusingan awal ke final.</p><button type="button" data-open-tab="Brackets">Buka Brackets</button></article>
  <article class="hero-slide" data-id="stage" hidden><small class="hero-kicker">TEKKEN 8 · MAIDA ESPORTS</small><h2>Stage</h2><p>Terokai arena dan statistik pilihan stage.</p><button type="button" data-open-tab="Map">Terokai Stage</button></article>
