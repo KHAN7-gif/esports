@@ -79,6 +79,13 @@ html.tekken-tournament,html.tekken-tournament body.public-portal{background:#100
 .public-portal .tournament-hero :focus-visible,.public-portal .tabs :focus-visible{outline:2px solid #ffa7cd!important}
 .public-portal #tab-content{scroll-margin-top:111px}
 .public-portal .tournament-menu{display:none}
+.public-portal .desktop-tournament[hidden]{display:none!important}
+@media(min-width:761px){
+ .public-portal #tabs{display:none!important}
+ .public-portal .desktop-tournament{max-width:1480px;margin-inline:auto;padding:6px 12px 24px;display:grid;gap:18px}
+ .public-portal .desktop-tournament>.dashboard-panel,.public-portal .desktop-tournament>#bracketPanel{min-width:0;width:100%;max-width:none;border:1px solid #413246;border-radius:12px;padding:18px;margin:0;scroll-margin-top:76px}
+ .public-portal .desktop-tournament>#bracketPanel h2:first-of-type{margin-top:0}
+}
 @media(max-width:760px){
  .public-portal .tournament-menu{display:inline-grid;place-items:center;inline-size:40px;block-size:40px;padding:0;background:#342134!important;color:#fff!important;border-color:#65435b!important}
  .public-portal .tabs{display:none;position:fixed;z-index:11;top:61px!important;left:8px;right:8px;max-height:calc(100dvh - 76px);overflow:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px;border:1px solid #65435b!important;border-radius:10px;box-shadow:0 15px 36px #0009!important}
@@ -95,7 +102,7 @@ html.tekken-tournament,html.tekken-tournament body.public-portal{background:#100
  <article class="hero-slide" data-id="bracket" hidden><small class="hero-kicker">TEKKEN 8 · MAIDA ESPORTS</small><h2>Bracket Kejohanan</h2><p>Ikuti laluan pemain dari pusingan awal ke final.</p><button type="button" data-open-tab="Brackets">Buka Brackets</button></article>
  <article class="hero-slide" data-id="stage" hidden><small class="hero-kicker">TEKKEN 8 · MAIDA ESPORTS</small><h2>Stage</h2><p>Terokai arena dan statistik pilihan stage.</p><button type="button" data-open-tab="Map">Terokai Stage</button></article>
  <div class="hero-select" role="group" aria-label="Pilih slaid"><button type="button" aria-label="Slaid Profil Pemain" aria-pressed="true" data-hero="players">01</button><button type="button" aria-label="Slaid Bracket" aria-pressed="false" data-hero="bracket">02</button><button type="button" aria-label="Slaid Stage" aria-pressed="false" data-hero="stage">03</button></div>
-</section><nav class="tabs" id="tabs" aria-label="Tournament sections"></nav><section id="tab-content" tabindex="-1"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · OFFICIAL TOURNAMENT VIEW · White Edition</footer><script>window.TEKKEN_ADMIN_PAGE=false;</script><script>
+</section><nav class="tabs" id="tabs" aria-label="Menu kejohanan"></nav><section id="tab-content" tabindex="-1"><main class="board" id="bracketPanel"><h2>UPPER BRACKET <small>· Winners</small></h2><div class="scroll"><div class="rounds" id="winners"></div></div><h2>LOWER BRACKET <small>· Losers</small></h2><div class="scroll"><div class="rounds" id="losers"></div></div><h2>GRAND FINAL</h2><div class="scroll"><div class="rounds" id="finals"></div></div></main><section class="dashboard-panel" id="otherPanel" hidden></section></section><footer>TEKKEN 8 · OFFICIAL TOURNAMENT VIEW · White Edition</footer><script>window.TEKKEN_ADMIN_PAGE=false;</script><script>
 let dummyActive=false,dummyKeys=[];let activeTab='Player';let n=16,need=2,matches={},rounds={},scores={},names=[],roundSettings={},admin=false;let liveMatches={},collapsedMatches={},playerPhotos={},playerProfiles={},expandedMatches={};const DEMO_PASSWORD='Admin@777';const $=id=>document.getElementById(id);
 function init(){n=+$('count').value;need=+$('format').value;names=Array.from({length:n},(_,i)=>names[i]||`Player ${i+1}`);$('names').value=names.join('\n');scores={};roundSettings={};build();render()}
 function make(id,sourceA,sourceB){matches[id]={id,sourceA,sourceB};return id}
@@ -276,10 +283,15 @@ function setTournamentMenu(open,returnFocus=false){
  else if(returnFocus)menuToggle.focus();
 }
 menuToggle.addEventListener('click',()=>setTournamentMenu(menuToggle.getAttribute('aria-expanded')!=='true'));
-compactMenu.addEventListener?.('change',()=>setTournamentMenu(false));
+compactMenu.addEventListener?.('change',()=>{setTournamentMenu(false);renderTabContent(recompute());});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true')setTournamentMenu(false,true)});
 document.addEventListener('click',event=>{if(menuToggle.getAttribute('aria-expanded')==='true'&&!menuToggle.contains(event.target)&&!sectionNav.contains(event.target))setTournamentMenu(false)});
 function openTournamentSection(key,fromHero=false){
+ if(!compactMenu.matches){
+  const target=$(key==='Brackets'?'bracketPanel':'desktop-'+key);
+  target?.focus({preventScroll:true});target?.scrollIntoView({block:'start',behavior:'auto'});
+  return;
+ }
  activeTab=key;renderTabContent(recompute());
  const section=$('tab-content');
  if(compactMenu.matches||fromHero){
@@ -299,41 +311,69 @@ tournamentHero.addEventListener('click',event=>{
  if(!target)return;
  openTournamentSection(target.dataset.openTab,true);
 });
+const tournamentSections=[
+ ['Player','Players'],['Matches','Matches'],['Brackets','Brackets'],['Standings','Standings'],
+ ['Stats','Stats'],['Character','Character'],['Map','Stage'],['Overview','Overview']
+];
 function renderTabContent(state){
- const tabNames=['Player','Matches','Brackets','Stage','Character','Standings','Stats','Overview'];
- const nav=$('tabs');nav.replaceChildren();
- tabNames.forEach(name=>{const key=name==='Stage'?'Map':name;const btn=el('button','tab-button'+(activeTab===key?' active':''),name==='Player'?'Players':name);btn.type='button';if(activeTab===key)btn.setAttribute('aria-current','page');btn.addEventListener('click',()=>openTournamentSection(key));nav.append(btn)});
- $('bracketPanel').hidden=activeTab!=='Brackets';
- const panel=$('otherPanel');panel.hidden=activeTab==='Brackets';panel.replaceChildren();
- if(activeTab==='Brackets')return;
+ const nav=$('tabs'),bracket=$('bracketPanel'),mobilePanel=$('otherPanel'),wrapper=$('tab-content');
+ let desktop=$('desktopTournament');
+ if(!desktop){desktop=el('div','desktop-tournament');desktop.id='desktopTournament';wrapper.append(desktop);}
+ if(compactMenu.matches){
+  desktop.hidden=true;
+  if(bracket.parentNode!==wrapper)wrapper.insertBefore(bracket,mobilePanel);
+  desktop.replaceChildren();
+  nav.replaceChildren();
+  const mobileOrder=['Player','Matches','Brackets','Map','Character','Standings','Stats','Overview'];
+  for(const key of mobileOrder){
+   const label=tournamentSections.find(([id])=>id===key)[1];
+   const btn=el('button','tab-button'+(activeTab===key?' active':''),label);
+   btn.type='button';if(activeTab===key)btn.setAttribute('aria-current','page');
+   btn.addEventListener('click',()=>openTournamentSection(key));nav.append(btn);
+  }
+  bracket.hidden=activeTab!=='Brackets';mobilePanel.hidden=activeTab==='Brackets';
+  mobilePanel.replaceChildren();if(activeTab!=='Brackets')renderTournamentPanel(mobilePanel,state,activeTab);
+  return;
+ }
+ desktop.hidden=false;nav.replaceChildren();mobilePanel.hidden=true;mobilePanel.replaceChildren();
+ const sections=[];
+ for(const [key,label] of tournamentSections){
+  if(key==='Brackets'){bracket.hidden=false;bracket.tabIndex=-1;bracket.setAttribute('aria-label',label);sections.push(bracket);continue;}
+  const panel=el('section','dashboard-panel desktop-section');
+  panel.id='desktop-'+key;panel.tabIndex=-1;panel.setAttribute('aria-label',label);
+  renderTournamentPanel(panel,state,key);sections.push(panel);
+ }
+ desktop.replaceChildren(...sections);
+}
+function renderTournamentPanel(panel,state,sectionKey){
  const all=Object.keys(state).map(id=>({id,...state[id]})).filter(m=>m.a||m.b);
  const completed=all.filter(m=>m.winner),ongoing=all.filter(m=>m.a&&m.b&&!m.winner);
- const heading=el('h2','dashboard-heading',activeTab==='Map'?'Stage':activeTab==='Player'?'Profil Pemain':activeTab);panel.append(heading);
+ const heading=el('h2','dashboard-heading',sectionKey==='Map'?'Stage':sectionKey==='Player'?'Profil Pemain':sectionKey);panel.append(heading);
  const card=(title,value)=>{let b=el('div','dash-card');b.append(el('small','',title));b.append(el('strong','',String(value)));return b};
  const summary=el('div','dash-summary');
  const metrics={Overview:[['Players',n],['Completed',completed.length],['Pending',all.length-completed.length]],Stats:[['Completed',completed.length],['Active matchups',ongoing.length],['Participants',n]]};
- if(metrics[activeTab]){metrics[activeTab].forEach(v=>summary.append(card(...v)));panel.append(summary)}
+ if(metrics[sectionKey]){metrics[sectionKey].forEach(v=>summary.append(card(...v)));panel.append(summary)}
  const more=(id)=>{let match=state[id],cfg=setting(roundKey(id));let payload={id,players:[match.a||'TBD',match.b||'TBD'],score:match.score||null,format:cfg.need===2?'BO3':'BO5',datetime:cfg.datetime||'',live:!!liveMatches[id],photos:playerPhotos,profiles:playerProfiles,selection:JSON.parse(localStorage.getItem('tekken-selection-'+id)||'{}')};window.open('match-v3.html?v=22#'+encodeURIComponent(JSON.stringify(payload)),'_blank','noopener')};
- if(activeTab==='Stats'){renderStatsSubtabs(panel,state,more);return;}
- if(activeTab==='Character'||activeTab==='Map'){
-    renderSelectionStats(panel,state,activeTab);return;
+ if(sectionKey==='Stats'){renderStatsSubtabs(panel,state,more);return;}
+ if(sectionKey==='Character'||sectionKey==='Map'){
+    renderSelectionStats(panel,state,sectionKey);return;
  }
- if(activeTab==='Player'){
+ if(sectionKey==='Player'){
     renderPlayersTab(panel,state,more);return;
  }
- if(activeTab==='Overview'){
+ if(sectionKey==='Overview'){
   let recent=completed.slice(-5).reverse();panel.append(el('h3','','Recent results'));
   if(!recent.length)panel.append(el('p','empty-state','Belum ada keputusan perlawanan.'));
   recent.forEach(m=>{let row=el('button','dash-match',displayPlayerName(m.winner)+'  ·  '+m.id+'  ·  '+m.score.a+'–'+m.score.b);row.addEventListener('click',()=>more(m.id));panel.append(row)});
-  panel.append(el('p','panel-hint','Lihat carta penuh di tab Brackets.'));
- }else if(activeTab==='Matches'){
+  panel.append(el('p','panel-hint','Lihat carta penuh dalam bahagian Brackets.'));
+ }else if(sectionKey==='Matches'){
   let filter=el('select','dash-filter');['All Matches','Completed','Pending'].forEach(x=>{let opt=el('option','',x);opt.value=x;filter.append(opt)});panel.append(filter);let list=el('div','dash-list');panel.append(list);
   const draw=()=>{list.replaceChildren();all.filter(m=>filter.value==='Completed'?!!m.winner:filter.value==='Pending'?!m.winner:true).forEach(m=>{let row=el('button','dash-match');row.append(el('small','',m.id+' · '+(m.winner?'FULL TIME':liveMatches[m.id]?'LIVE':'PREVIEW')));row.append(el('strong','', displayPlayerName(m.a)+'  '+(m.score?.a??'–')+' : '+(m.score?.b??'–')+'  '+displayPlayerName(m.b)));row.addEventListener('click',()=>more(m.id));list.append(row)});if(!list.children.length)list.append(el('p','empty-state','Tiada perlawanan untuk penapis ini.'))};filter.addEventListener('change',draw);draw();
  }else{
   const standings=names.map(name=>{let played=0,w=0,l=0,roundsWon=0,roundsLost=0;completed.forEach(m=>{if(m.a!==name&&m.b!==name)return;played++;if(m.winner===name)w++;else l++;const first=m.a===name;roundsWon+=first?m.score.a:m.score.b;roundsLost+=first?m.score.b:m.score.a});return{name,played,w,l,roundsWon,roundsLost}}).sort((a,b)=>b.w-a.w||a.l-b.l||b.roundsWon-a.roundsWon||a.name.localeCompare(b.name));
-  if(activeTab==='Standings')panel.append(el('p','panel-hint','Kedudukan sementara berdasarkan kemenangan dan kekalahan perlawanan.'));
+  if(sectionKey==='Standings')panel.append(el('p','panel-hint','Kedudukan sementara berdasarkan kemenangan dan kekalahan perlawanan.'));
   else panel.append(el('p','panel-hint','Statistik pemain dikira daripada keputusan perlawanan yang telah lengkap.'));
-  let holder=el('div','standings-scroll'),table=el('table','dash-table'),thead=el('tr');(activeTab==='Standings'?['#','Player','P','W','L']:['Player','Matches','Wins','Losses','Sets W','Sets L']).forEach(t=>thead.append(el('th','',t)));table.append(thead);standings.forEach((p,i)=>{let tr=el('tr');let cols=activeTab==='Standings'?[i+1,displayPlayerName(p.name),p.played,p.w,p.l]:[displayPlayerName(p.name),p.played,p.w,p.l,p.roundsWon,p.roundsLost];cols.forEach(v=>tr.append(el('td','',String(v))));table.append(tr)});holder.append(table);panel.append(holder)
+  let holder=el('div','standings-scroll'),table=el('table','dash-table'),thead=el('tr');(sectionKey==='Standings'?['#','Player','P','W','L']:['Player','Matches','Wins','Losses','Sets W','Sets L']).forEach(t=>thead.append(el('th','',t)));table.append(thead);standings.forEach((p,i)=>{let tr=el('tr');let cols=sectionKey==='Standings'?[i+1,displayPlayerName(p.name),p.played,p.w,p.l]:[displayPlayerName(p.name),p.played,p.w,p.l,p.roundsWon,p.roundsLost];cols.forEach(v=>tr.append(el('td','',String(v))));table.append(tr)});holder.append(table);panel.append(holder)
  }
 }
 
@@ -471,7 +511,8 @@ async function loadTournamentCatalogs(){
   try {
     const [c,m]=await Promise.all(['Character/catalog.json?v=20261130-asuka-japan','Map/catalog.json?v=20261130-images'].map(url=>fetch(url,{cache:'reload'}).then(r=>r.ok?r.json():{}).catch(()=>({}))));
     tournamentCatalogs={Character:{...Object.fromEntries(Object.entries(bakedCharacterImages).map(([name,image])=>[name,{image}])),...c},Map:m};
-    if(activeTab==='Character'||activeTab==='Map')renderTabContent(recompute());
+    if(compactMenu.matches){if(activeTab==='Character'||activeTab==='Map')renderTabContent(recompute());}
+    else{const state=recompute();for(const key of ['Character','Map']){const panel=$('desktop-'+key);if(panel){panel.replaceChildren();renderTournamentPanel(panel,state,key);}}}
   }catch(e){}
 }
 function readMatchSelection(id){
